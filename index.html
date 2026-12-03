@@ -1075,6 +1075,7 @@ function renderHome(){
     '<div class="card"><h2>'+esc(r.role_name)+'</h2><div class="muted">'+esc(r.person||'')+'</div></div>'+
     (dispatchAllowed()?'<button class="btn" style="width:100%;margin-bottom:12px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
     '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
+    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="printDesk()">🖨 '+(state.lang==='te'?'నా డెస్క్ షీట్ ప్రింట్':'Print my desk sheet')+'</button>'+
     '<div id="topline"></div>'+
     '<div class="card"><h3>'+t('resp')+'</h3><div id="resp"><div class="muted">'+t('loading')+'</div></div></div>'+
     '<div class="card"><h3>'+t('checklist')+'</h3><div id="cl"></div></div>'+
@@ -1102,6 +1103,7 @@ function loadRole(roleId){
     var tl=document.getElementById('topline');
     if(tl && d.data.topLine) tl.innerHTML='<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><div style="font-size:14px">'+esc(d.data.topLine)+'</div></div>';
     renderResp(d.data.role||{});
+    state._checklist=d.data.checklist||[];
     renderChecklist(d.data.checklist||[]);
     renderCovering(d.data.covering||[]);
     state._sops=d.data.sops||[];
@@ -1212,11 +1214,13 @@ function renderHelperHome(){
     (dispatchAllowed()?'<button class="btn" style="width:100%;margin:4px 0 10px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
     '<div id="hcards"></div>'+
     '<div id="hpic"></div>'+
+    '<button class="btn ghost" style="width:100%;margin-bottom:10px" onclick="printDesk()">🖨 '+(state.lang==='te'?'నా డెస్క్ షీట్ ప్రింట్':'Print my desk sheet')+'</button>'+
     '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   var hp=document.getElementById('hpic'); if(hp) hp.innerHTML=picGuidesHtml(false);
   api('getRole',{role_id:state.session.role_id,token:tok()}).then(function(d){
     if(d.ok && d.data.topLine){ var ht=document.getElementById('htop'); if(ht) ht.innerHTML='<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><div style="font-size:15px">'+esc(d.data.topLine)+'</div></div>'; }
+    state._checklist=(d.ok&&d.data.checklist)||[];
     var items=((d.ok&&d.data.checklist)||[]).filter(function(it){ return !itemDropped(it); });
     var el=document.getElementById('hcards');
     if(!items.length){ el.innerHTML='<div class="pending">'+t('nocheck')+'</div>'; return; }
@@ -1307,7 +1311,7 @@ function printPics(code){
   var cells='';
   groups.forEach(function(g){
     g.steps.forEach(function(st,i){
-      cells+='<div class="pcell"><div class="pc-top"><img src="assets/steps/'+st.k+'.svg" alt=""></div>'+
+      cells+='<div class="pcell"><div class="pc-top"><img src="'+absUrl('assets/steps/'+st.k+'.svg')+'" alt=""></div>'+
         '<div class="pc-b"><span class="pc-n">'+(i+1)+'</span><div class="pc-en">'+esc(st.en)+'</div>'+
         '<div class="pc-te">'+esc(st.te)+'</div><div class="pc-code">'+g.code.replace("STOCK-0089","STOCK-008/009")+'</div></div></div>';
     });
@@ -1490,6 +1494,69 @@ function learningGuardHtml(){
   return '<div class="card" style="border-color:var(--gold)"><h3>🛡 '+(te?'మార్పులు ఎలా జరుగుతాయి (హద్దులు)':'How changes happen (guardrails)')+'</h3>'+
     '<ul style="margin:0;padding-left:20px">'+items.map(function(x){return '<li style="margin-bottom:6px">'+esc(x)+'</li>';}).join('')+'</ul>'+
     '<div class="muted" style="font-size:12.5px;margin-top:8px">'+(te?'ప్రస్తుత స్థితి: సలహాలు ఆఫ్ (ఫేజ్ 3 తర్వాత ఫౌండర్ ఆన్ చేస్తారు).':'Current status: suggestions OFF (the Founder turns them on later, in Phase 3).')+'</div></div>';
+}
+
+/* Absolute URL for an asset, so it also loads inside a print pop-up window
+   (a blank window has no base URL, so relative paths would break). */
+function absUrl(path){ try{ return new URL(path, location.href).href; }catch(e){ return path; } }
+
+/* --- Printable per-person desk sheet (daily tasks + time block, A4) -------- */
+function printDesk(){
+  var te=state.lang==='te';
+  var r=state.allView||state.session;
+  var items=(state._checklist||[]);
+  if(!items.length){ toast(te?'ముందు మీ పని లోడ్ అవ్వనివ్వండి':'Let your tasks load first'); return; }
+  var WDname={Sun:'Sun',Mon:'Mon',Tue:'Tue',Wed:'Wed',Thu:'Thu',Fri:'Fri',Sat:'Sat'};
+  var rows=items.map(function(it){
+    if(it.lunch) return '<div class="lunch">🍽 '+esc(it.item_en)+(it.time_block?' · '+esc(it.time_block):'')+'</div>';
+    if(it.rule)  return '<div class="rule">'+esc(it.item_en)+'</div>';
+    var tags='';
+    if(it.must_do) tags+='<span class="tag must">'+(te?'తప్పనిసరి':'must-do')+'</span>';
+    if(it.days&&it.days.length) tags+='<span class="tag day">'+it.days.map(function(d){return WDname[d]||d;}).join(', ')+'</span>';
+    if(it.live_from) tags+='<span class="tag soon">'+(te?'నుండి ':'from ')+esc(it.live_from)+'</span>';
+    var pic = it.pic_key ? '<img class="pic" src="'+absUrl('assets/steps/'+it.pic_key+'.svg')+'" alt="">' : '<span class="pic none"></span>';
+    var teLine = it.item_te ? '<div class="te">'+esc(it.item_te)+'</div>' : '';
+    return '<div class="row">'+
+      '<div class="tb">'+esc(it.time_block||'')+'</div>'+
+      pic+
+      '<div class="task"><div class="en">'+esc(it.item_en)+'</div>'+teLine+(tags?'<div class="tags">'+tags+'</div>':'')+'</div>'+
+      '<div class="chk"></div>'+
+    '</div>';
+  }).join('');
+  var w=window.open('','_blank');
+  if(!w){ toast(te?'ప్రింట్ కోసం పాప్-అప్ అనుమతించండి':'Allow pop-ups to print'); return; }
+  var seal=absUrl('assets/pbg-seal-256.png');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(r.person||'')+' — desk sheet</title>'+
+   '<style>@page{size:A4;margin:12mm}*{box-sizing:border-box}'+
+   'body{font-family:Inter,Arial,sans-serif;margin:0;color:#00132D}'+
+   '.head{display:flex;align-items:center;gap:10mm;border-bottom:3px solid #00132D;padding-bottom:4mm;margin-bottom:5mm}'+
+   '.head img{width:16mm;height:16mm}'+
+   '.head .h1{font-size:6mm;font-weight:800;margin:0}'+
+   '.head .who{font-size:4.6mm;font-weight:700;margin-top:1mm}'+
+   '.head .sub{font-size:3.4mm;color:#5a6b82;margin-top:1mm}'+
+   '.row{display:flex;align-items:center;gap:4mm;border:1px solid #d5dbe3;border-radius:3mm;padding:3mm;margin-bottom:2.4mm;break-inside:avoid}'+
+   '.tb{width:26mm;flex-shrink:0;font-size:3mm;font-weight:700;color:#6a5200;background:#FFF4D6;border-radius:2mm;padding:2mm;text-align:center}'+
+   '.pic{width:13mm;height:13mm;object-fit:contain;flex-shrink:0}.pic.none{width:0}'+
+   '.task{flex:1}.task .en{font-size:4mm;font-weight:700;line-height:1.25}'+
+   '.task .te{font-size:3.4mm;color:#20344f;margin-top:1mm}'+
+   '.tags{margin-top:1.5mm}.tag{font-size:2.6mm;font-weight:700;border-radius:2mm;padding:0.6mm 2mm;margin-right:2mm}'+
+   '.tag.must{background:#fdeaea;color:#b23b32;border:0.3mm solid #f3c6c2}'+
+   '.tag.day{background:#eef1f6;color:#30465f}.tag.soon{background:#FFF4D6;color:#6a5200}'+
+   '.chk{width:11mm;height:11mm;border:0.6mm solid #00132D;border-radius:2mm;flex-shrink:0}'+
+   '.lunch{text-align:center;color:#5a6b82;font-size:3.4mm;font-weight:700;margin:3mm 0;padding:2mm;border-top:0.4mm dashed #d5dbe3;border-bottom:0.4mm dashed #d5dbe3}'+
+   '.rule{background:#FFF4D6;border:0.4mm solid #FEC229;border-radius:2mm;padding:2.5mm 3mm;font-weight:700;font-size:3.6mm;margin-bottom:2.4mm}'+
+   '.foot{margin-top:5mm;font-size:3mm;color:#8094b0;text-align:center}'+
+   '</style></head><body>'+
+   '<div class="head"><img src="'+seal+'" alt=""><div>'+
+     '<div class="h1">PBG SOP Gita — '+(te?'రోజువారీ డెస్క్ షీట్':'Daily desk sheet')+'</div>'+
+     '<div class="who">'+esc(r.person||'')+' · '+esc(r.role_name||'')+'</div>'+
+     '<div class="sub">'+(te?'దుకాణం: సోమ–శని 11:15–7:30 · ఆదివారం సెలవు':'Shop: Mon–Sat 11:15 AM–7:30 PM · closed Sunday')+'</div>'+
+   '</div></div>'+
+   rows+
+   '<div class="foot">PowerBridge Global · PBG SOP Gita v1.2 · '+(te?'ప్రింట్ చేసిన తేదీ ':'printed ')+new Date().toLocaleDateString()+'</div>'+
+   '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},350);};</scr'+'ipt>'+
+   '</body></html>');
+  w.document.close();
 }
 
 /* Simple navy/gold placeholder image so the picture layout is visible in
