@@ -1,0 +1,8 @@
+# Internal content used ONLY to seed the Google Sheet — never served, never published.
+# Contains pricing limits and internal rules; must not reach the public GitHub Pages site.
+content/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
