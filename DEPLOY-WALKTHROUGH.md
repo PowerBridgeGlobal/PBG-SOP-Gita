@@ -50,4 +50,16 @@ on the end → you should see `{"ok":true,...}`.
 **Notes**
 - Don't set `GEETA_ALLOW_DEV_LOGIN` (that's only a no-PIN test switch).
 - Everyone signs in with their **Employee ID + existing PB1 Core PIN**.
+- **Sign-in checks the roster sheet.** The PIN is read from your
+  **PBG_Employee_Roster** sheet (the same PIN as PB1 Core) — Gita never stores
+  a PIN. It looks for columns named like **Employee ID**, **PIN**, **Name** and
+  (optionally) **Active/Status**; the column order doesn't matter.
+  - The roster's sheet ID is already built in. If you ever move the roster,
+    set Script Property **`GEETA_ROSTER_SHEET_ID`** to the new sheet's ID.
+  - Make sure the Apps Script account (info@powerbridgeglobal) can open that
+    roster sheet.
+- **Lockout:** after **5 wrong PINs** an account is paused for **15 minutes**.
+  Every attempt is logged in the **SignInLog** tab; pauses are tracked in
+  **LoginLocks**. To unlock someone right away, in the editor run
+  **`unlockSignIn_('PBG-EMP0007')`** (use their Employee ID).
 - If you change code later: **Deploy → Manage deployments → New version**.

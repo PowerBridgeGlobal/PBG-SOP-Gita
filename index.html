@@ -101,6 +101,9 @@
   @keyframes spin{to{transform:rotate(360deg);}}
   .help{font-size:14px;line-height:20px;color:var(--muted);text-align:center;margin:0;}
   .vfoot{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;}
+  .demohint{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--muted);background:var(--card-2);
+    border:1px dashed var(--border);border-radius:10px;padding:10px 12px;text-align:center;}
+  .demohint b{color:var(--ink);}
   @media (max-width:899px){
     .login{display:block;}
     .brandp{padding:28px 24px 52px;}
@@ -161,6 +164,11 @@
 
   .sop-meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;}
   .pill{background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--muted);}
+  .pill.gold{background:var(--gold-soft);border-color:var(--gold);color:#6a5200;font-weight:600;}
+  .depthead{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;}
+  .sop-badge{display:inline-block;vertical-align:middle;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:4px;}
+  .sop-badge.upd{background:var(--gold-soft);color:#6a5200;border:1px solid var(--gold);}
+  .sop-badge.wip{background:var(--card-2);color:var(--gold);border:1px solid var(--border);}
   .body-text{white-space:pre-wrap;font-size:17px;line-height:1.7;}
   .te .body-text, .body-text.te{font-family:'Noto Sans Telugu','Inter',sans-serif;}
 
@@ -186,7 +194,44 @@
   .hcard .cap{flex:1;font-size:22px;font-weight:700;}
   .hcard .cap small{display:block;font-size:13px;font-weight:500;color:var(--muted);}
   .hcard .speak{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;border:0;font-size:22px;flex-shrink:0;}
+  .hcard .photo.draw{height:170px;background:var(--bg);}
+  .hcard .photo.draw img{width:100%;height:100%;object-fit:contain;padding:8px;}
   .clock{font-size:13px;color:var(--gold);font-weight:700;margin-bottom:6px;}
+
+  /* Picture guides list */
+  .piclist{display:flex;flex-direction:column;gap:10px;}
+  .picg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 10px;color:inherit;}
+  .picg:hover{border-color:var(--gold);}
+  .picg img{width:64px;height:48px;object-fit:contain;background:var(--bg);border-radius:8px;flex-shrink:0;}
+  .picg .pt{flex:1;min-width:0;}
+  .picg .pt .t{font-weight:700;font-size:15px;}
+  .picg .pt .s{font-size:12px;color:var(--muted);}
+  .picg .chev{color:var(--muted);font-size:20px;}
+  .picg .pr{font-size:20px;padding:4px 8px;border-radius:8px;}
+  .picg .pr:hover{background:var(--gold-soft);}
+
+  /* Full-screen picture-card stepper */
+  .picview{max-width:460px;margin:0 auto;}
+  .picbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .picbar .x{background:none;border:0;color:var(--navy);font-weight:800;font-size:17px;padding:4px 0;cursor:pointer;}
+  .picbar .step{font-size:13px;color:var(--muted);font-weight:700;}
+  .picprog{height:6px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+  .picprog span{display:block;height:100%;background:var(--gold);transition:width .2s;}
+  .piccard{border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);}
+  .picimg{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px;border-bottom:1px solid var(--border);}
+  .picimg img{width:100%;max-width:320px;height:auto;}
+  .picbody{padding:18px 18px 22px;position:relative;}
+  .picbody .bignum{position:absolute;top:-22px;left:18px;width:44px;height:44px;border-radius:50%;background:var(--gold);
+    color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;border:3px solid var(--card);box-shadow:var(--shadow);}
+  .speak.big{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;border:0;font-size:20px;}
+  .picen{font-size:23px;font-weight:700;line-height:1.3;margin:14px 0 8px;padding-right:46px;}
+  .picte{font-size:18px;color:#20344f;line-height:1.5;}
+  .picnav{display:flex;gap:10px;margin:16px 0 28px;}
+  .picnav button{flex:1;padding:15px;border-radius:14px;font-weight:700;font-size:16px;border:1.5px solid var(--navy);cursor:pointer;}
+  .picnav .back{background:var(--card);color:var(--navy);}
+  .picnav .back:disabled{opacity:.4;}
+  .picnav .next{background:var(--navy);color:#fff;}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;
     padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90%;}
@@ -234,7 +279,7 @@ var STR = {
     search:"Search my SOPs…", version:"Version", effective:"Effective", back:"Back",
     ack:"Read and understood", acked:"Thank you — recorded.", logout:"Sign out",
     tel_soon:"Telugu coming soon", nosops:"No SOPs loaded yet.", nocheck:"No checklist loaded yet.",
-    notrain:"No training loaded for this month yet.", helper_note:"Store Helper is live in English. The photos are samples and the Telugu voice/text is coming soon.",
+    notrain:"No training loaded for this month yet.", helper_note:"Demo preview. Steps are shown as the handbook's own drawings; the Telugu voice notes are coming soon.",
     allroles:"View any role", wrong:"Wrong Employee ID or PIN.", loading:"Loading…", covering:"Covering today",
     welcome:"Welcome back", subtitle:"Sign in with your Employee ID and PIN.",
     empIdLabel:"Employee ID", pinLabel:"PIN", pinPlaceholder:"6-digit PIN",
@@ -254,7 +299,7 @@ var STR = {
     search:"నా SOPలలో వెతకండి…", version:"వర్షన్", effective:"అమల్లోకి", back:"వెనుకకు",
     ack:"చదివి అర్థమైంది", acked:"ధన్యవాదాలు — నమోదైంది.", logout:"లాగ్ అవుట్",
     tel_soon:"తెలుగు త్వరలో", nosops:"ఇంకా SOPలు లోడ్ కాలేదు.", nocheck:"ఇంకా చెక్‌లిస్ట్ లోడ్ కాలేదు.",
-    notrain:"ఈ నెలకు శిక్షణ ఇంకా లేదు.", helper_note:"స్టోర్ హెల్పర్ ఇంగ్లీష్‌లో లైవ్‌లో ఉంది. ఫోటోలు నమూనాలు, తెలుగు త్వరలో వస్తుంది.",
+    notrain:"ఈ నెలకు శిక్షణ ఇంకా లేదు.", helper_note:"డెమో ప్రివ్యూ. దశలు బొమ్మ కార్డులుగా చూపబడతాయి. తెలుగు వాయిస్ త్వరలో.",
     allroles:"ఏ పాత్ర అయినా చూడండి", wrong:"ఉద్యోగి ID లేదా పిన్ తప్పు.", loading:"లోడ్ అవుతోంది…", covering:"ఈ రోజు కవర్",
     welcome:"మళ్లీ స్వాగతం", subtitle:"మీ ఉద్యోగి ID మరియు PIN తో లాగిన్ అవ్వండి.",
     empIdLabel:"ఉద్యోగి ID", pinLabel:"PIN", pinPlaceholder:"6 అంకెల PIN",
@@ -342,26 +387,26 @@ var V12_DESKS = {
     {t:"By the 5th",en:"Send the monthly data to the auditor's office"}
   ],
   ARJUN:[
-    {t:"11:15",en:"Open shutter and door",te:"షటర్, డోర్ తెరవండి",ph:"Shutter open"},
-    {t:"11:15",en:"Mark attendance",te:"హాజరు వేయండి",ph:"Finger on the biometric"},
-    {t:"11:15–11:30",en:"Bike out; ramp and chain",te:"బండి బయటకు, ర్యాంప్, చైన్",ph:"Ramp chained"},
-    {t:"11:15–11:30",en:"Water, dustbin covers, bottles on tables",te:"నీళ్లు, డస్ట్‌బిన్ కవర్, టేబుల్ మీಒ6d బాటిల్స్",ph:"Water dispenser & bottles"},
-    {t:"As it comes",en:"New stock: count it, then put it on its shelf code",te:"లెక్కపెట్టి, దాని షెల్ఫ్‌లో పెట్టండి",ph:"Boxes at the IN spot"},
-    {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",ph:"Packing with the bill"},
-    {t:"7:00–7:20",en:"Stock back on shelves",te:"సామాను షెల్ఫ్‌లో సర్దండి",ph:"Stock back on shelves"},
-    {t:"7:20–7:30",en:"Pack tomorrow's parcels; garbage out",te:"రేపటి ప్యాకింగ్, చెత్త బయట",ph:"Parcel packed; garbage out"},
-    {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",ph:"Shutter locked"},
-    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",ph:"Counting at a shelf",days:["Sat"],live_from:"2027-01-09"}
+    {t:"11:15",en:"Open shutter and door",te:"షటర్, డోర్ తెరవండి",pk:"STO-001-1"},
+    {t:"11:15",en:"Mark attendance",te:"హాజరు వేయండి",pk:"STO-001-2"},
+    {t:"11:15–11:30",en:"Bike out; ramp and chain",te:"బండి బయటకు, ర్యాంప్, చైన్",pk:"STO-001-4"},
+    {t:"11:15–11:30",en:"Water, dustbin covers, bottles on tables",te:"నీళ్లు, డస్ట్‌బిన్ కవర్, టేబుల్ మీద బాటిల్స్",pk:"STO-001-5"},
+    {t:"As it comes",en:"New stock: count it, then put it on its shelf code",te:"లెక్కపెట్టి, దాని షెల్ఫ్‌లో పెట్టండి",pk:"STO-004-1"},
+    {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",pk:"STOCK-005-1"},
+    {t:"7:00–7:20",en:"Stock back on shelves",te:"సామాను షెల్ఫ్‌లో సర్దండి",pk:"STO-003-1"},
+    {t:"7:20–7:30",en:"Pack tomorrow's parcels; garbage out",te:"రేపటి ప్యాకింగ్, చెత్త బయట",pk:"STO-003-2"},
+    {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",pk:"STO-003-5"},
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-09"}
   ],
   NAGENDER:[
-    {t:"11:15–11:45",en:"Check both bikes: tyres, brakes, lights, horn, fuel",te:"రెండు బండ్లు చెక్ చేయండి",ph:"Both bikes — tyres, brakes, lights"},
-    {t:"11:15–11:45",en:"Photo of each bike and its meter reading",te:"ప్రతి బండి ఫోటో, మీటర్ ఫోటో",ph:"Bike & meter reading"},
-    {t:"As it comes",en:"Any problem: tell Satish; don't ride the bike",te:"సమస్య ఉంటే సతీష్‌కు చెప్పండి",ph:"Close-up of the problem"},
-    {t:"As it comes",en:"Pickups only with Satish's PO slip",te:"PO స్లిప్ ఉంటేనే పికప్",ph:"Pickup with the PO slip"},
-    {t:"As it comes",en:"New stock / packing: count and pack with Arjun",te:"అర్జున్‌తో లెక్క, ప్యాకింగ్",ph:"Packing with the bill"},
-    {t:"7:00–7:30",en:"Stock back; pack tomorrow's parcels",te:"సామాను సర్దండి, రేపటి ప్యాకింగ్",ph:"Stock back on shelves"},
-    {t:"As it comes",en:"Arjun away: open and lock the store",te:"అర్జున్ లేకపోతే షాప్ తెరిచి, లాక్ చేయండి",ph:"Shutter open"},
-    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",ph:"Counting at a shelf",days:["Sat"],live_from:"2027-01-09"}
+    {t:"11:15–11:45",en:"Check both bikes: tyres, brakes, lights, horn, fuel",te:"రెండు బండ్లు చెక్ చేయండి",pk:"VEH-001-1"},
+    {t:"11:15–11:45",en:"Photo of each bike and its meter reading",te:"ప్రతి బండి ఫోటో, మీటర్ ఫోటో",pk:"VEH-001-6"},
+    {t:"As it comes",en:"Any problem: tell Satish; don't ride the bike",te:"సమస్య ఉంటే సతీష్‌కు చెప్పండి",pk:"VEH-001-7"},
+    {t:"As it comes",en:"Pickups only with Satish's PO slip",te:"PO స్లిప్ ఉంటేనే పికప్",pk:"STOCK-005-5"},
+    {t:"As it comes",en:"New stock / packing: count and pack with Arjun",te:"అర్జున్‌తో లెక్క, ప్యాకింగ్",pk:"STOCK-005-1"},
+    {t:"7:00–7:30",en:"Stock back; pack tomorrow's parcels",te:"సామాను సర్దండి, రేపటి ప్యాకింగ్",pk:"STO-003-1"},
+    {t:"As it comes",en:"Arjun away: open and lock the store",te:"అర్జున్ లేకపోతే షాప్ తెరిచి, లాక్ చేయండి",pk:"STO-001-1"},
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-09"}
   ],
   FATHER:[
     {t:"Weekly",en:"Review escalated payment cases (broken promises, supply stops); report to the Founder"},
@@ -371,18 +416,84 @@ var V12_DESKS = {
   ]
 };
 var V12_TOPLINE="Work by the clock. Everything here you do without asking. Ask Satish only if something is not here or a step can't be done.";
+/* ---- Picture-step SOPs (Store Helper): 10 groups, 51 cards. Each step is a
+   ready-made drawing in assets/steps/<key>.svg — no photos. Text verbatim. ---- */
+var PICSTEPS=[
+ {code:"STO-001",en:"Store Opening",te:"స్టోర్ తెరవడం",steps:[
+   {en:"Open shutter and door at 11:15",te:"11:15కి షటర్, డోర్ తెరవండి",k:"STO-001-1"},
+   {en:"Mark attendance",te:"బయోమెట్రిక్‌లో హాజరు వేయండి",k:"STO-001-2"},
+   {en:"Take the bike out",te:"బండి బయటకు తీయండి",k:"STO-001-3"},
+   {en:"Ramp to the other shutter; chain it",te:"ర్యాంప్ పెట్టి చైన్ వేయండి",k:"STO-001-4"},
+   {en:"Check water; arrange if low",te:"నీళ్లు చూడండి, తక్కువ ఉంటే తెప్పించండి",k:"STO-001-5"},
+   {en:"Fit dustbin covers",te:"డస్ట్‌బిన్‌కు కవర్ వేయండి",k:"STO-001-6"},
+   {en:"Water bottle on every table",te:"ప్రతి టేబుల్ మీద నీళ్ల బాటిల్",k:"STO-001-7"}]},
+ {code:"VEH-001",en:"Bike check & use",te:"బండి చెక్, వాడకం",steps:[
+   {en:"Check the tyres",te:"టైర్లు చూడండి",k:"VEH-001-1"},
+   {en:"Check the brakes",te:"బ్రేకులు చెక్ చేయండి",k:"VEH-001-2"},
+   {en:"Check lights and horn",te:"లైట్లు, హారన్ చెక్ చేయండి",k:"VEH-001-3"},
+   {en:"Check fuel",te:"పెట్రోల్ చూడండి",k:"VEH-001-4"},
+   {en:"Photo of the whole bike",te:"బండి పూర్తి ఫోటో తీయండి",k:"VEH-001-5"},
+   {en:"Photo of the meter reading",te:"మీటర్ రీడింగ్ ఫోటో తీయండి",k:"VEH-001-6"},
+   {en:"Problem? Photo, tell Satish, don't ride",te:"సమస్య ఉంటే ఫోటో తీసి సతీష్‌కు చెప్పండి. బండి వాడకండి",k:"VEH-001-7"},
+   {en:"Bike is for work first; personal use only with the Founder's OK",te:"బండి ముందు పనికే. సొంత పనికి ఫౌండర్ అనుమతి కావాలి",k:"VEH-001-8"}]},
+ {code:"SAFE-001",en:"Safety",te:"భద్రత",steps:[
+   {en:"Fire, smoke or shock: switch off the main switch first",te:"మంటలు, పొగ, షాక్: ముందు మెయిన్ స్విచ్ ఆపండి",k:"SAFE-001-1"},
+   {en:"Never water on an electrical fire; use the extinguisher",te:"కరెంట్ మంటపై నీళ్లు పోయకండి. ఎక్స్‌టింగ్విషర్ వాడండి",k:"SAFE-001-2"},
+   {en:"Shock: don't touch the person until the power is off",te:"కరెంట్ ఆపే వరకు మనిషిని ముట్టుకోకండి",k:"SAFE-001-3"},
+   {en:"Call 112, then the Founder and Satish",te:"112కి, తర్వాత ఫౌండర్, సతీష్‌కు కాల్ చేయండి",k:"SAFE-001-4"},
+   {en:"First-aid box is here",te:"ఫస్ట్ ఎయిడ్ బాక్స్ ఇక్కడ ఉంది",k:"SAFE-001-5"}]},
+ {code:"STO-003",en:"Store Closing",te:"స్టోర్ మూసివేత",steps:[
+   {en:"7:00 PM: stock back to its shelf code",te:"7 గంటలకు సామాను దాని చోటులో పెట్టండి",k:"STO-003-1"},
+   {en:"Pack tomorrow's parcels with the bill",te:"రేపటి సామాను బిల్లుతో ప్యాక్ చేయండి",k:"STO-003-2"},
+   {en:"Garbage out",te:"చెత్త బయట వేయండి",k:"STO-003-3"},
+   {en:"Fans and lights off; CCTV and biometric stay ON",te:"ఫ్యాన్లు, లైట్లు ఆపండి. CCTV, బయోమెట్రిక్ ఆన్‌లోనే",k:"STO-003-4"},
+   {en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",k:"STO-003-5"}]},
+ {code:"HR-003",en:"Attendance & leave",te:"హాజరు, సెలవు",steps:[
+   {en:"Coming after 11:30 is late",te:"11:30 తర్వాత వస్తే ఆలస్యం",k:"HR-003-1"},
+   {en:"Leave: tell the Founder one week before",te:"సెలవుకు వారం ముందు ఫౌండర్‌కు చెప్పండి",k:"HR-003-2"}]},
+ {code:"STO-004",en:"New stock coming in",te:"కొత్త సామాను",steps:[
+   {en:"New stock goes to the IN spot",te:"కొత్త సామాను IN చోట పెట్టండి",k:"STO-004-1"},
+   {en:"Count every box and item",te:"సామాను లెక్కపెట్టండి",k:"STO-004-2"},
+   {en:"Tell Latha the count",te:"లెక్క లతకు చెప్పండి",k:"STO-004-3"},
+   {en:"Short or damaged? Tell Satish the same day",te:"తక్కువ లేదా పాడైతే అదే రోజు సతీష్‌కు చెప్పండి",k:"STO-004-4"},
+   {en:"After the check, to its shelf code, behind the opened boxes",te:"చెక్ అయ్యాక దాని షెల్ఫ్‌లో, తెరిచిన బాక్సుల వెనుక",k:"STO-004-5"}]},
+ {code:"STOCK-005",en:"Packing a dispatch",te:"డిస్పాచ్ ప్యాకింగ్",steps:[
+   {en:"Match the label to the bill: brand, size, colour, length",te:"లేబుల్, బిల్లు సరిచూడండి",k:"STOCK-005-1"},
+   {en:"Count twice: one reads, one counts",te:"రెండుసార్లు లెక్కపెట్టండి",k:"STOCK-005-2"},
+   {en:"Tick each line on the bill",te:"బిల్లులో ప్రతి లైన్‌కు టిక్",k:"STOCK-005-3"},
+   {en:"Pack into the carton",te:"కార్టన్‌లో ప్యాక్ చేయండి",k:"STOCK-005-4"},
+   {en:"Label every box: customer, bill number, Box 1 of N",te:"ప్రతి బాక్స్ మీద పేరు, బిల్ నంబర్, బాక్స్ 1/N",k:"STOCK-005-5"},
+   {en:"Photo with the bill to Satish; wait for his OK",te:"బిల్లుతో ఫోటో సతీష్‌కు పంపి, OK కోసం ఆగండి",k:"STOCK-005-6"},
+   {en:"Seal the box",te:"సీల్ చేయండి",k:"STOCK-005-7"}]},
+ {code:"STOCK-0089",en:"Damaged & returned items",te:"పాడైన, తిరిగి వచ్చిన సామాను",steps:[
+   {en:"Damaged item: keep it away from good stock",te:"పాడైన సామాను వేరుగా పెట్టండి",k:"STOCK-008-1"},
+   {en:"Take a photo and tell Satish",te:"ఫోటో తీసి సతీష్‌కు చెప్పండి",k:"STOCK-008-2"},
+   {en:"Returned item: count it; switches only in sealed packs",te:"తిరిగి వచ్చిన సామాను లెక్కపెట్టండి. స్విచ్‌లు సీల్ ప్యాక్‌లోనే",k:"STOCK-009-3"},
+   {en:"Back on the shelf only after Satish says it is good",te:"సతీష్ చెప్పాకే షెల్ఫ్‌లో పెట్టండి",k:"STOCK-009-4"}]},
+ {code:"STOCK-010",en:"Putting stock in its place",te:"సామాను చోటులో పెట్టడం",steps:[
+   {en:"Read the shelf code: rack letter + shelf number; shelf 1 is the bottom",te:"షెల్ఫ్ కోడ్ చూడండి: అక్షరం + నంబర్. 1 అంటే కింద",k:"STOCK-010-1"},
+   {en:"Heavy items at the bottom",te:"బరువు సామాను కింద",k:"STOCK-010-2"},
+   {en:"Small to big, left to right",te:"చిన్నవి ఎడమ, పెద్దవి కుడి",k:"STOCK-010-3"},
+   {en:"6kA and 10kA MCBs never mixed; check kA on the box",te:"6kA, 10kA కలపకండి. బాక్స్ మీద kA చూడండి",k:"STOCK-010-4"},
+   {en:"Long items stand at wall L; tie the strap",te:"పొడవు సామాను L గోడ దగ్గర, స్ట్రాప్ కట్టండి",k:"STOCK-010-5"},
+   {en:"End of day: aisle clear; rack tops one layer of sealed boxes only",te:"దారి ఖాళీగా. రాక్ పైన ఒకే వరుస సీల్ బాక్సులు",k:"STOCK-010-6"}]},
+ {code:"STOCK-006",en:"Saturday stock count",te:"శనివారం స్టాక్ లెక్క",steps:[
+   {en:"Saturday 6 PM: count shelf by shelf",te:"శనివారం 6కి షెల్ఫ్ వారీగా లెక్కపెట్టండి",k:"STOCK-006-1"},
+   {en:"Write the count and any damage on the sheet",te:"లెక్క, పాడైనవి షీట్‌లో రాయండి",k:"STOCK-006-2"}]}
+];
+function picGroup(code){ for(var i=0;i<PICSTEPS.length;i++) if(PICSTEPS[i].code===code) return PICSTEPS[i]; return null; }
 function demoRoleData(id){
   var r = DEMO_ROLES[id];
   var desk = (V12_DESKS[id]||[]).map(function(x,i){
     return {order:i+1, time_block:x.t, item_en:x.en, item_te:x.te||'',
-      image_url:'', photo_brief:x.ph||'', audio_url:'',
+      image_url:'', pic_key:x.pk||'', audio_url:'',
       days:x.days||null, live_from:x.live_from||'', lunch:!!x.lunch, rule:!!x.rule};
   });
   var resp = r.responsibilities_en || V12_RESP[id] || '';
-  var sops = [
-    {code:"STO-001",title_en:"Store Opening",title_te:"",version:"1.2",effective_date:"2026-12-05"},
-    {code:"SAFE-001",title_en:"Safety & Emergencies",title_te:"",version:"1.2",effective_date:"2026-12-05"}
-  ];
+  // Full handbook register. PRICE-001 only for Founder/Satish (pricingOK).
+  var sops = SOP_REG.filter(function(s){ return !s.pricing || r.pricingOK; })
+    .map(function(s){ return {code:s.code, title_en:s.title_en, title_te:"", version:"1.2",
+      effective_date:"2026-12-05", dept:s.dept, status:s.status}; });
   return { role:Object.assign({},r,{responsibilities_en:resp}), checklist:desk, sops:sops,
     helper_mode:r.helper_mode, covering:demoCovering(id), topLine:V12_TOPLINE };
 }
@@ -392,14 +503,364 @@ function demoCovering(id){
   return [];
 }
 function empToRoleDemo(emp){
-  var map={'PBG-EMP0001':'FOUNDER','PBG-EMP0008':'SATISH','PBG-EMP0005':'LATHA','PBG-EMP0006':'RADHIKA','PBG-EMP0007':'ARJUN'};
+  var map={'PBG-EMP0001':'FOUNDER','PBG-EMP0008':'SATISH','PBG-EMP0005':'LATHA','PBG-EMP0006':'RADHIKA',
+           'PBG-EMP0007':'ARJUN','PBG-EMP0010':'NAGENDER','PBG-EMP0009':'FATHER'};
   if(!emp) return '';
   var u=String(emp).toUpperCase();
   return map[u] || (DEMO_ROLES[u]?u:'');
 }
-var DEMO_SOP_BODY = {
-  "STO-001":"• Arjun opens the shutter and door; Nagender is the backup. The store opens at 11:15 AM (published hours: 11:15 AM–7:30 PM).\n• Everyone marks attendance on the biometric device.\n• Take out the two-wheeler kept inside; move the ramp to the other shutter and chain it.\n• Arjun checks the water dispenser and arranges water if low; fit dustbin liners; fill and place water bottles on each table.\n• Nagender does the daily vehicle check (VEH-001).\n• Radhika checks that the CCTV, computers and billing system are working.\n• Satish confirms the store is ready for business.\n• No daily WhatsApp to the Founder; the Founder checks CCTV at 11:30 AM.",
-  "SAFE-001":"• Main power switch: between the two shutters, outside the main door. In any electrical fire, smoke or shock, switch it off first.\n• Never use water on an electrical fire.\n• If someone gets a shock, cut the power first; do not touch them until the power is off.\n• Emergency numbers: 112 (all emergencies), 101 (fire), 108 (ambulance). Then call the Founder and Satish. Keep these numbers displayed near the counter.\n• Fire extinguisher: at least one ABC or CO2 extinguisher near the main door.\n• First-aid box kept at the store."
+/* Demo roster sign-in: mirrors the live backend behaviour (roster PIN check,
+   5-try lockout) so the flow can be seen without the real sheet. The real app
+   checks the PB1 Core PIN from PBG_Employee_Roster; here every ID uses 1234. */
+var DEMO_PIN='1234', DEMO_MAX_TRIES=5, demoFails={};
+/* ====== FULL v1.2 SOP CONTENT (26 SOPs, verbatim) — demo seed ====== */
+var SOP_REG = [
+ {dept:"Store Operations",      code:"STO-001",  title_en:"Store Opening",                         status:"Live"},
+ {dept:"Store Operations",      code:"STO-003",  title_en:"Store Closing",                         status:"Updated in v1.2"},
+ {dept:"Store Operations",      code:"VEH-001",  title_en:"Daily Two-Wheeler Inspection",          status:"Updated in v1.2"},
+ {dept:"Store Operations",      code:"VEH-002",  title_en:"Company Vehicle Use",                   status:"Live"},
+ {dept:"Store Operations",      code:"SAFE-001", title_en:"Safety & Emergencies",                  status:"Updated in v1.2"},
+ {dept:"Stores & Inventory",    code:"STO-004",  title_en:"Stock Inward & Receiving",              status:"Updated in v1.2"},
+ {dept:"Stores & Inventory",    code:"STOCK-010",title_en:"Stock Placement & Shelf Labelling",     status:"In progress"},
+ {dept:"Stores & Inventory",    code:"STOCK-006",title_en:"Stock Audit",                           status:"Updated in v1.2"},
+ {dept:"Stores & Inventory",    code:"STOCK-007",title_en:"Negative Stock Control",                status:"Updated in v1.2"},
+ {dept:"Stores & Inventory",    code:"STOCK-008",title_en:"Damaged Stock & Warranty",              status:"Updated in v1.2"},
+ {dept:"Stores & Inventory",    code:"STOCK-009",title_en:"Customer Returns & Replacements",       status:"Updated in v1.2"},
+ {dept:"Sales & Dispatch",      code:"SALES-001",title_en:"Sales, Leads & Quotations",             status:"Updated in v1.2"},
+ {dept:"Sales & Dispatch",      code:"PRICE-001",title_en:"Pricing & Discounts",                   status:"Updated in v1.2", pricing:true},
+ {dept:"Sales & Dispatch",      code:"CUST-001", title_en:"New Customer Setup & Credit Approval",  status:"Updated in v1.2"},
+ {dept:"Sales & Dispatch",      code:"CS-001",   title_en:"Customer Service Basics",               status:"Live"},
+ {dept:"Sales & Dispatch",      code:"MSG-001",  title_en:"WhatsApp Message Templates",            status:"Updated in v1.2"},
+ {dept:"Sales & Dispatch",      code:"STOCK-005",title_en:"Stock Outward, Dispatch, Packing & Outstation", status:"Updated in v1.2"},
+ {dept:"Purchase",              code:"PUR-001",  title_en:"Purchase & Vendor Management",          status:"Updated in v1.2"},
+ {dept:"Accounts & Collections",code:"ACC-001",  title_en:"Accounts",                              status:"Live"},
+ {dept:"Accounts & Collections",code:"PAY-001",  title_en:"Payment Follow-up",                     status:"Updated in v1.2"},
+ {dept:"Accounts & Collections",code:"CASH-001", title_en:"Petty Cash & Expenses",                 status:"Updated in v1.2"},
+ {dept:"People",                code:"HR-001",   title_en:"Absence & Handover",                    status:"Updated in v1.2"},
+ {dept:"People",                code:"HR-002",   title_en:"Hiring & Onboarding",                   status:"Live"},
+ {dept:"People",                code:"HR-003",   title_en:"Attendance & Leave",                    status:"Live"},
+ {dept:"People",                code:"TRN-001",  title_en:"Monthly Training",                      status:"Updated in v1.2"},
+ {dept:"Systems",               code:"IT-001",   title_en:"Data Backup & Access",                  status:"Updated in v1.2"}
+];
+function sopReg(code){ for(var i=0;i<SOP_REG.length;i++) if(SOP_REG[i].code===code) return SOP_REG[i]; return null; }
+
+var SOP_BODY = {
+"STO-001":
+"• Arjun opens the shutter and door; Nagender is the backup. The store opens at 11:15 AM (published hours: 11:15 AM–7:30 PM).\n"+
+"• Everyone marks attendance on the biometric device.\n"+
+"• Take out the two-wheeler kept inside; move the ramp to the other shutter and chain it.\n"+
+"• Arjun checks the water dispenser and arranges water if low; fit dustbin liners; fill and place water bottles on each table.\n"+
+"• Nagender does the daily vehicle check (VEH-001).\n"+
+"• Radhika checks that the CCTV, computers and billing system are working.\n"+
+"• Satish confirms the store is ready for business.\n"+
+"• No daily WhatsApp to the Founder; the Founder checks CCTV at 11:30 AM.",
+
+"STO-003":
+"• Customer service first; never rush customers out.\n"+
+"• 7:00 PM: stock goes back to its labelled location (STOCK-010), done by 7:15–7:20 PM.\n"+
+"• Latha reads the next-day bills and matches the material; Arjun or Nagender packs and stages it with the bill, following the packing steps in STOCK-005.\n"+
+"• Latha uploads photos of all the day's cash bills to PB1 Core.\n"+
+"• Garbage taken out.\n"+
+"• Satish reconciles cash, UPI and card; the cash is handed to the Founder, or the Founder's father, with acknowledgement.\n"+
+"• Switch off computers, TV, fans and lights. CCTV and biometric stay ON (Satish verifies).\n"+
+"• Satish does the final security check. If Satish is away, Radhika does the cash reconciliation and the security check (HR-001).\n"+
+"• Arjun locks the shutter; Nagender is the backup.\n"+
+"• If the Founder is not at the store, Satish (or whoever closed) sends the Founder a short WhatsApp closing confirmation.",
+
+"VEH-001":
+"• Nagender checks both vehicles daily on the office phone: tyres, brakes, lights and horn, fuel, overall condition. If Nagender is away, Arjun does it.\n"+
+"• One overall photo and one odometer photo per vehicle; a close-up photo of any issue.\n"+
+"• Issues go to Satish immediately; an unsafe vehicle is not used until it is fixed.\n"+
+"• Once the Vehicle Check module is live in PB1 Core: routine photos are kept 30 days, then moved to Drive trash; issue photos are kept until 30 days after the issue is resolved; check records are kept permanently.",
+
+"VEH-002":
+"• Company two-wheelers are for deliveries, supplier pickups and other work first.\n"+
+"• Personal use only with the Founder's approval.\n"+
+"• PBG currently covers fuel, including approved personal use.\n"+
+"• Daily checks and odometer photos follow VEH-001.\n"+
+"• Planned: move to a no-personal-use policy for office vehicles later.",
+
+"SAFE-001":
+"• Main power switch: between the two shutters, outside the main door. In any electrical fire, smoke or shock, switch it off first.\n"+
+"• Never use water on an electrical fire.\n"+
+"• If someone gets a shock, cut the power first; do not touch them until the power is off.\n"+
+"• Emergency numbers: 112 (all emergencies), 101 (fire), 108 (ambulance). Then call the Founder and Satish. Keep these numbers displayed near the counter.\n"+
+"• Fire extinguisher: at least one ABC or CO2 extinguisher near the main door. The Founder buys it by Saturday, 5 December 2026 and shows everyone how to use it at the 7 December training.\n"+
+"• First-aid box kept at the store. The Founder buys it by Saturday, 5 December 2026.",
+
+"STO-004":
+"1. Latha checks the supplier invoice or delivery challan.\n"+
+"2. Arjun or Nagender counts the material physically.\n"+
+"3. Latha matches the invoice lines and quantities against the material.\n"+
+"4. Any shortage, excess or damage goes to Satish the same day, and he takes it up with the vendor or brand. Example: invoice says 100, 95 received, shortage of 5 reported to Satish.\n"+
+"5. Radhika enters the purchase in Tally only after this check.\n"+
+"6. The material goes straight to its labelled location (STOCK-010).\n"+
+"7. Radhika files the purchase bill in that month's physical file.",
+
+"STOCK-010":
+"Every item has one fixed rack, shelf or floor zone, and goes back there every time. The team shifted the stock on 28–29 November 2026.\n\n"+
+"Racks / zones:\n"+
+"• A — Office and packing only (no stock)\n"+
+"• B — Lighting (LED panels go to floor zone P)\n"+
+"• C — Switches: Livia by P-code, lowest on the left; Anchor and Petra on C6\n"+
+"• D — MCB 10kA, plus bins for lugs, glands, cable ties, tape and earthing parts\n"+
+"• E — MCB 6kA, distribution boards, RCCBs, isolators, modular boxes\n"+
+"• F — Fans and flood lights (ceiling fans on F3 and below; geysers go to floor zone G)\n"+
+"• O — Office files, kept by Radhika\n"+
+"• W · K — Floor zones: wires by size then colour; cable drums by size\n"+
+"• L — Long items wall, standing: aluminium profiles, PVC pipes, casing\n"+
+"• P · G — Floor zones: LED panels; geysers\n"+
+"• IN — Inward spot: new material waits here until checked\n\n"+
+"• Shelf 1 is the bottom, shelf 6 the top; the code is rack letter plus shelf number (e.g. B4). Fast movers on shelves 3 and 4, heavy items at the bottom, small to big from left to right.\n"+
+"• New material waits at IN until it is checked (STO-004), then goes to its shelf code, behind the opened boxes.\n"+
+"• 6kA and 10kA MCBs never share a shelf; check the kA on the box before packing.\n"+
+"• End of day: aisle clear, everything back on its code, Zone L straps tied, rack tops one layer of sealed cartons only.\n"+
+"• Satish runs the godown and assigns codes to new items; Arjun and Nagender put away, pick and tidy; Mrs. Lakshmi keeps the cleaning corner (brooms and mops on the hanger, liquids and cloths in a crate under it, never with stock or packing material); the Founder approves layout changes.\n"+
+"• Saturday audit: the Founder's father checks 10 random shelf codes. Target: 95% of boxes on the right shelf in the first month, then 98%.\n"+
+"[Open] Photos of the shifted racks to confirm the MCB layout on Racks D and E; print and fix shelf, bin and file labels; fix battens and straps for Zone L.",
+
+"STOCK-006":
+"• A count of fast-moving items every Saturday, 6–7 PM. A full stock count every quarter, on the last Saturday of March, June, September and December, from 6 PM (the March count also serves the financial year-end).\n"+
+"• Arjun and Nagender count by item and location; Radhika pulls the Tally quantities for the same cut-off time; the Founder's father spot-checks random items.\n"+
+"• Record shortages, excesses, damaged items and any difference that can't be explained.\n"+
+"• Satish investigates differences using purchase bills, sales bills, inward and dispatch records and returns, and reports to the Founder.\n"+
+"• Radhika makes a Tally adjustment only after documented Founder approval.",
+
+"STOCK-007":
+"• Radhika runs the negative stock report weekly, with the Saturday audit.\n"+
+"• The four usual causes: dispatch before the purchase entry (most common); material bought without an immediate bill; a supplier description that doesn't match the Tally item; duplicate items in Tally.\n"+
+"• Track every sale dispatched before its purchase entry against the pending purchase.\n"+
+"• Material received without a bill goes on a pending-bill list (supplier, date, item, quantity, estimated value, follow-up person). Satish chases the supplier; Radhika enters it when the valid bill arrives. Never make an entry without a valid bill; check the treatment with the accountant.\n"+
+"• Before a purchase entry, match by item code, brand and specification, and search before creating a new item.\n"+
+"• Duplicate items: Radhika lists them, Latha checks the products physically, the Founder approves the standard names, and an accountant or Tally specialist merges them safely. Never simply delete an item.\n"+
+"• A zero balance after a purchase entry does not prove the cause is fixed; note the cause each week.",
+
+"STOCK-008":
+"• Keep damaged or defective items separate from saleable stock.\n"+
+"• Record every case in the replacement register: date; customer and contact; brand, model and quantity; original invoice and date; warranty check; the complaint; action taken; complaint reference and follow-up status; closure date and handover to the customer.\n"+
+"• Take photos where useful and report to Satish.\n"+
+"• Satish raises the claim with the supplier, distributor or brand within one day.\n"+
+"• Latha keeps the customer updated until it is sorted.\n"+
+"• Check the brand's warranty terms before promising a repair or replacement.\n"+
+"• Replacement material received from the brand goes through stock inward (STO-004).\n"+
+"• Write-offs and adjustments need Founder approval.",
+
+"STOCK-009":
+"• Almost all returns are settled by replacement; a few as customer account credit. Cash refunds are not normal practice.\n"+
+"• Warranty claims follow STOCK-008; ordinary returns follow this SOP. Don't mix them.\n"+
+"• Steps: note the reason → check the original invoice → inspect and count the item (returned switches must be in sealed packs) → Latha records it in the register → Satish reviews → Founder approval for any exception → Radhika passes a credit note in Tally for a return → only saleable stock goes back to its shelf → close the case when the customer confirms.\n"+
+"• Every replacement is entered in the manual replacement register.\n"+
+"• Every Friday, 5–6 PM, Radhika enters the week's replacements in Tally, covering items given and received.",
+
+"SALES-001":
+"• Lead sources: WhatsApp, and contractors and electricians already known to PBG.\n"+
+"• Whoever receives a lead logs it in PB1 Core: name, phone, source, requirement.\n"+
+"• No quotation without a logged lead.\n"+
+"• Latha prepares the quotation from Satish's baseline prices (discounts only within PRICE-001), sends the PDF, then calls the customer within 5 minutes (MSG-001 \"Quote sent\").\n"+
+"• Follow up once a day for 7 days in the 12–1 PM block, with a 5–5:30 PM retry for anyone not reached.\n"+
+"• After 7 days with no decision, mark it Stale. Lost needs a reason. Won becomes a sales order and moves to billing, purchase if needed, and dispatch (STOCK-005).\n"+
+"• Satish supervises site meetings; the Founder approves commercial decisions beyond Satish's limits.\n"+
+"• At closing, Satish checks the day's WhatsApp enquiries against PB1 Core.",
+
+"PRICE-001":
+"🔒 For the Founder and Satish only — not shown to other staff.\n\n"+
+"Satish quotes from the Founder's baseline prices and may discount only within the limits below. Anything beyond his limit comes to the Founder; where a floor is set, orders below it are let go.\n\n"+
+"• Wires — quote ~2%; Satish down to 1% margin; below 1%: let the order go\n"+
+"• Cables — 2–3%; up to 1% off; below 1.5% margin: let the order go\n"+
+"• Switches — 8%; up to 3% off; 5% margin minimum\n"+
+"• Switchgear — 8%; up to 3% off; 5% margin minimum\n"+
+"• Lighting — 12–15%; down to 10% margin; 10% margin minimum\n"+
+"• Fans — ₹200–250 per fan; up to ₹50 off per fan; ₹150 per fan floor\n"+
+"• Geysers — ₹500–600 per geyser; ₹100–150 off; Founder approval beyond\n"+
+"• Electrical accessories — 25–30%; up to 5% off; Founder approval beyond\n"+
+"• PVC conduits & accessories — ~₹1–2 per item; up to 1–1.5% off; Founder approval beyond\n"+
+"• Earthing material — 8–10%; around 3% off; Founder approval beyond\n"+
+"• Raceways & cable trays — 5–8% per metre; up to 3% off; Founder approval beyond\n"+
+"• Cable glands & lugs — 15–20%; lugs 2–3% off, glands up to 5% off; Founder approval beyond\n\n"+
+"• Every sale is billed with GST. A cash bill is a GST-inclusive bill; no sale is ever billed without GST.\n"+
+"• To win tight wire and cable orders, use legitimate levers: faster payment terms, bundling with higher-margin items (switches, lighting), or better distributor rates.\n"+
+"• Planned: PB1 Core will flag any quote that goes beyond Satish's limit for Founder approval.",
+
+"CUST-001":
+"• The first three orders from any new customer are cash and carry; no credit. This includes cash bills: a new customer's cash bill is paid in full; leaving it on credit needs the Founder's approval.\n"+
+"• Credit earlier than that only for bigger institutions, and only with Founder approval. A bigger institution is judged by its type (schools and colleges, hospitals, government departments, listed or well-known companies) together with the value of the order. The Founder decides case by case.\n"+
+"• Before credit is opened, collect: GST number, billing and site address, point of contact for orders, point of contact for payments, and the agreed credit period (standard 15 days; supply stops at day 30, PAY-001).\n"+
+"• Where possible, take a post-dated cheque (PDC) or security cheque as a deposit.\n"+
+"• Only the Founder approves a customer for credit.",
+
+"CS-001":
+"1. Greeting: greet every customer within a minute of them walking in, even if busy (\"Namaste sir, one minute please\").\n"+
+"2. Phone: answer within three rings: \"PowerBridge Global, how can I help you?\" Log every new enquiry in PB1 Core.\n"+
+"3. Promises: never promise a price, discount or delivery time you cannot approve; check with Satish first.\n"+
+"4. Complaints: listen fully, do not argue, note it down and tell Satish the same day; Latha updates the customer until it is sorted.\n"+
+"5. Tone: stay polite and calm, even with difficult customers; if it escalates, call Satish.",
+
+"MSG-001":
+"Use these exact messages so every customer hears the same thing. Send in English or Telugu as the customer prefers, and fill in the words in brackets. A customer with several bills gets one message listing them. Have someone at the store check the Telugu before first use.\n\n"+
+"① QUOTE SENT\n"+
+"EN: Hi [name], this is Latha from PowerBridge Global. We've just sent quotation [number] for [requirement]. Please have a look, and call us if you have any questions.\n"+
+"TE: నమస్కారం [name] గారు, నేను PowerBridge Global నుండి లత. [requirement] కోసం కొటేషన్ [number] ఇప్పుడే పంపాము. దయచేసి చూసి, ఏవైనా సందేహాలుంటే మాకు కాల్ చేయండి.\n\n"+
+"② DAILY QUOTE FOLLOW-UP\n"+
+"EN: Hi [name], just following up on quotation [number]. Shall we go ahead with the order? We're happy to make any changes.\n"+
+"TE: నమస్కారం [name] గారు, కొటేషన్ [number] గురించి గుర్తు చేస్తున్నాము. ఆర్డర్ కొనసాగించమంటారా? ఏవైనా మార్పులు కావాలంటే చేస్తాము.\n\n"+
+"③ PAYMENT DUE SOON (Mon/Wed/Fri, due within 3 days)\n"+
+"EN: Dear [name], a gentle reminder that invoice [number] for ₹[amount] is due on [date]. The bill is attached. You can pay to [bank or UPI details]. Thank you for your business.\n"+
+"TE: [name] గారు, ఇన్వాయిస్ [number] మొత్తం ₹[amount] [date] న చెల్లించవలసి ఉంది. బిల్లు జతచేశాము. [bank/UPI details] కు చెల్లించవచ్చు. మీ వ్యాపారానికి ధన్యవాదాలు.\n\n"+
+"④ PAYMENT DUE TODAY\n"+
+"EN: Dear [name], invoice [number] for ₹[amount] is due today. Please share the payment confirmation once it's done. Thank you.\n"+
+"TE: [name] గారు, ఇన్వాయిస్ [number] మొత్తం ₹[amount] ఈరోజు చెల్లించవలసి ఉంది. చెల్లించిన తర్వాత నిర్ధారణ పంపండి. ధన్యవాదాలు.\n\n"+
+"⑤ PAYMENT OVERDUE\n"+
+"EN: Dear [name], invoice [number] for ₹[amount] was due on [date] and is now overdue. Please arrange payment to [bank or UPI details] and share the confirmation. Thank you.\n"+
+"TE: [name] గారు, ఇన్వాయిస్ [number] మొత్తం ₹[amount] [date] న చెల్లించవలసి ఉండగా, ఇంకా బాకీ ఉంది. దయచేసి [bank/UPI details] కు చెల్లించి, నిర్ధారణ పంపండి. ధన్యవాదాలు.\n\n"+
+"⑥ SUPPLY PAUSED (day 30 invoice / day 7 cash bill)\n"+
+"EN: Dear [name], invoice [number] for ₹[amount] is still unpaid, so new supplies are paused until it is cleared. Please arrange payment to [bank or UPI details]. Call us on [phone] if you would like to discuss.\n"+
+"TE: [name] గారు, ఇన్వాయిస్ [number] మొత్తం ₹[amount] ఇంకా చెల్లించలేదు, కాబట్టి అది చెల్లించే వరకు కొత్త సరఫరా నిలిపివేయబడింది. దయచేసి [bank/UPI details] కు చెల్లించండి. మాట్లాడాలంటే [phone] కు కాల్ చేయండి.\n\n"+
+"⑦ DISPATCH ON THE WAY (third-party vehicle)\n"+
+"EN: Dear [name], your order [invoice] is on the way. Driver: [driver_name], [driver_phone]. Transport charge: ₹[fare]. Expected arrival: [time]. Track here: [tracking_link] (leave out the charge line if PBG pays, and the tracking line if there is no link)\n"+
+"TE: [name] గారు, మీ ఆర్డర్ [invoice] బయలుదేరింది. డ్రైవర్: [driver_name], [driver_phone]. రవాణా ఛార్జ్: ₹[fare]. చేరే సమయం: [time]. ట్రాక్ చేయండి: [tracking_link]\n\n"+
+"⑧ OUTSTATION LR SENT\n"+
+"EN: Dear [name], your order [invoice] has been sent via [transporter], LR no. [lr]. Expected delivery [date]. Please count the boxes and note any damage on the transporter's receipt before accepting.\n"+
+"TE: [name] గారు, మీ ఆర్డర్ [invoice] ని [transporter] ద్వారా పంపాము, LR నం. [lr]. డెలివరీ అంచనా [date]. తీసుకునే ముందు బాక్సులు లెక్కపెట్టి, ఏదైనా నష్టం ఉంటే ట్రాన్స్‌పోర్టర్ రసీదుపై రాయండి.\n\n"+
+"⑨ NEW CREDIT TERMS (one-time)\n"+
+"EN: Dear valued customer, from 5 December, PowerBridge Global's credit terms are 15 days from the invoice date. If a bill stays unpaid beyond 30 days, further supplies will be paused until it's cleared. Thank you for your continued support.\n"+
+"TE: గౌరవనీయ కస్టమర్ గారికి, 5 డిసెంబర్ నుండి PowerBridge Global క్రెడిట్ వ్యవధి ఇన్వాయిస్ తేదీ నుండి 15 రోజులు. 30 రోజులు దాటినా బిల్లు చెల్లించకపోతే, చెల్లింపు అయ్యే వరకు తదుపరి సరఫరా నిలిపివేయబడుతుంది. మీ సహకారానికి ధన్యవాదాలు.",
+
+"STOCK-005":
+"A. RELEASE RULES\n"+
+"• A sales bill alone never releases material. Founder approval is required before anything leaves PBG.\n"+
+"• When the Founder can't be reached (called twice within 30 minutes with no answer), Satish approves local dispatches for existing customers who have no overdue bills, with no amount limit, and sends the Founder a same-day WhatsApp list of what he approved. New customers get material only once the bill is paid, whether a cash bill or an invoice. These always wait for the Founder: customers with any overdue balance, outstation loads, and a new customer's cash bill on credit. No dispatch to a customer on supply stop unless the Founder approves an exception (PAY-001).\n"+
+"• Every credit dispatch: before it goes, Satish (or whoever handles it) checks the customer's pending bills and any due in the next 7 days, reminds the customer on the call or with MSG-001 \"Due soon\", and takes a promise-to-pay date for each bill due in the next 7 days, recorded in PB1 Core. Every dispatch is recorded in the PB1 Core dispatch log. The person handling the dispatch works through the Dispatch Checklist.\n\n"+
+"B. ROUTE\n"+
+"• Shop route: small items (switches, lights, MCBs, RCCBs and similar) come to the shop and are checked and packed here.\n"+
+"• Supplier route: bulky items are checked at the supplier by an assigned PBG person against the invoice; any shortage, excess or damage goes to Satish immediately.\n\n"+
+"C. CHECKING AND PACKING (every dispatch)\n"+
+"1. Match the label, not the look. For each bill line, read brand, size or rating, colour and length on the product label; it must match the bill exactly (e.g. \"2.5 sq mm, red, 90 m\").\n"+
+"2. Count twice. One person reads the bill, the other counts; then swap.\n"+
+"3. Tick each line on the bill copy as it is matched.\n"+
+"4. Pack straight away. Once a line is checked, it goes directly into the carton or packing material, never back on the counter or shelf. Small items in cartons; coils and bulky items wrapped and tied.\n"+
+"5. Label every package with customer name, invoice number and \"Box 1 of 2\" etc. Keep a bill copy inside or taped to the first box.\n"+
+"6. Satish's OK. If Satish is not doing the dispatch, send him a photo of the checked material with the bill on WhatsApp before sealing, and wait for his OK.\n"+
+"7. Seal. Nothing is added to or taken out of a sealed box. Any change means open, recheck against the bill and reseal.\n"+
+"8. In doubt, stop. Call Satish. Never guess or substitute an item.\n\n"+
+"D. TRANSPORT & THE CUSTOMER CALL (any vehicle not driven by PBG staff)\n"+
+"1. Arrange the vehicle and confirm the charge and who pays it.\n"+
+"2. Call the customer: the material is being dispatched now, the transport charge, and how long it will take to reach.\n"+
+"3. If the customer pays transport, get their OK on the charge on WhatsApp before the vehicle starts. If they don't agree, take their suggestion and agree an alternative with Satish.\n"+
+"4. If PBG pays, Satish confirms it and it is recorded as an expense (CASH-001). A regular transporter is paid after they submit their bill; Radhika checks it against the dispatch log and pays it.\n"+
+"5. Brief the driver: give them the customer's number and ask them to call before starting and again when close.\n"+
+"6. Send the customer the driver's or transporter's name and number, plus the live tracking link if the app gives one (MSG-001 \"Dispatch on the way\").\n"+
+"7. Record the charge, expected arrival time and driver details in the dispatch log.\n\n"+
+"E. OUTSTATION BY TRANSPORTER (extra steps)\n"+
+"1. Pack for transit: strong cartons, rain-proof wrap, \"Fragile\" on lights and fittings; each box marked with customer name, city, phone, invoice number and \"Box 1 of 4\".\n"+
+"2. Documents: invoice, packing list and e-way bill where required (Radhika generates the e-way bill; confirm the rule with the auditor, generally above ₹50,000).\n"+
+"3. Handover: count boxes with the transporter, collect the LR or docket number, and photograph the loaded boxes and the LR.\n"+
+"4. Latha sends the customer the LR number, transporter name and phone, and expected delivery date (MSG-001 \"Outstation LR sent\").\n"+
+"5. Record it in the dispatch log and track it to delivery. The customer counts the boxes on arrival and notes any damage or shortage on the transporter's receipt before accepting.\n"+
+"6. Transit insurance: not needed for normal loads (usually under ₹1–2 lakh); only for loads above ₹10–15 lakh, as decided by the Founder.\n\n"+
+"F. PROOF OF DELIVERY\n"+
+"• Proof of delivery is the customer's signature on the invoice copy. A driver photo on WhatsApp is optional and is not uploaded to PB1 Core.\n"+
+"• Our own deliveries: the helper brings the signed copy back by the next working day. Porter, Uber, Rapido or a transporter: the customer sends a WhatsApp photo of the signed copy, and that counts as proof. Either way, Latha marks the dispatch Delivered in PB1 Core and Radhika files the copy with that month's sales bills.",
+
+"PUR-001":
+"• Hybrid model: fast-moving items (selected Schneider switches, selected lighting, screws, lugs, flexible pipes, casing patti) are stocked; wires, cables, Legrand and Anchor Roma switches and other bulky or brand-specific items are bought against confirmed orders.\n"+
+"• The Founder is the primary purchaser and final approver. Satish is the secondary: he spots low stock or order needs and sends the requirement and estimated cost to the Founder.\n"+
+"• Choosing a vendor: credit period and payment flexibility carry about 30–40% of the weight; price, availability, genuine or authorised product, and delivery reliability make up the rest.\n"+
+"• Keep one primary and one secondary distributor per brand where practical. The primary gets the larger credit line and most purchases; the secondary is backup and bargaining leverage. Actual limits are set and recorded by the Founder.\n"+
+"• Handwritten PO slips for now; moving to PB1 Core in 4–5 months.\n"+
+"• Urgent purchases: for credit customers, Satish may buy without prior approval, but must issue a PO slip and tell the Founder which customer it was for.\n"+
+"• Receiving follows STO-004; Radhika enters the supplier bill in Tally.\n"+
+"• The Founder tracks supplier credit limits from Tally ledgers until the purchase module is built.\n"+
+"• Vendor review: weekly now, moving to monthly.",
+
+"ACC-001":
+"• Radhika prepares sales invoices due for billing and keeps Tally accounts current.\n"+
+"• Purchase bills are entered after material verification and filed in the monthly file (STO-004).\n"+
+"• Bank reconciliation every Monday, Wednesday and Friday, 11:45 AM–12:15 PM, before payment reminders go out. If Radhika is away, the Founder does it.\n"+
+"• Monthly data goes to the auditor's office by the 5th; the auditor files GST.\n"+
+"• Supplier payments: the Founder checks dues, prepares and pays vendors. Regular transporters: Radhika checks each bill against the dispatch log and pays it (STOCK-005).\n"+
+"• Petty cash follows CASH-001; replacement entries every Friday (STOCK-009).",
+
+"PAY-001":
+"• Credit period: Tally invoices 15 days; cash bills on credit 7 days (only for customers allowed credit under CUST-001). These credit terms and the supply stop apply from Saturday 5 December 2026. Before then: Radhika pulls every credit customer and their oldest unpaid bill from Tally by Tuesday 1 December; the Founder marks trusted exceptions by Wednesday 2 December; Latha sends every credit customer MSG-001 \"New credit terms\" by Thursday 3 December.\n"+
+"• Fixed follow-up days, covering every bill due within 3 days, due today or overdue:\n"+
+"   – Monday, Wednesday, Friday, 1–2 PM: WhatsApp reminders with the bill, after Radhika's bank reconciliation. Latha.\n"+
+"   – Tuesday, Thursday, 1–2 PM: payment calls; promised payment date recorded. Latha.\n"+
+"   – Saturday, 1–2 PM: payment calls and the weekly overdue summary. Satish.\n"+
+"• Use the MSG-001 templates: \"Due soon\", \"Due today\" and \"Overdue\".\n"+
+"• At every credit dispatch, the customer is also reminded of pending bills and any due in the next 7 days, and a promise-to-pay date is recorded (STOCK-005). Broken promise: Satish calls the next day.\n"+
+"• Supply stop: day 30 for Tally invoices, day 7 for cash bills, until payment is received. Only the Founder can approve an exception for a long-standing, trusted customer. The customer is sent MSG-001 \"Supply paused\".\n"+
+"• Day 30 on an invoice: the Founder also calls personally.\n"+
+"• Escalated cases (broken promises, supply stops) are reviewed by the Founder's father, who never contacts customers.",
+
+"CASH-001":
+"• Radhika holds the petty cash: ₹5,000 per week.\n"+
+"• Expenses up to ₹500 (fuel, porter, small items) can be spent and recorded; above ₹500 needs Satish's approval first, or the Founder's when Satish is away.\n"+
+"• Every expense is recorded in the PB1 Core petty cash module with description, amount and details (e.g. porter source). Transport paid by PBG (STOCK-005) is recorded here.\n"+
+"• Every Saturday, Radhika matches cash in hand against PB1 Core; the Founder approves the top-up back to ₹5,000.",
+
+"HR-001":
+"Who covers when someone is away:\n"+
+"• Latha away — Satish: quotations and urgent follow-ups. Radhika: payment reminders and calls.\n"+
+"• Satish away — Founder: sales, dispatch and petty cash approvals. Radhika: closing cash reconciliation and final security check. Latha: Saturday payment calls.\n"+
+"• Radhika away — Founder: billing (primary), Latha secondary; Founder holds petty cash; Founder does the Mon/Wed/Fri bank reconciliation so payment reminders still go out. Satish: dispatch.\n"+
+"• Arjun away — Nagender opens and locks the store.\n"+
+"• Nagender away — Arjun: stock handling and vehicle checks.\n"+
+"• Founder's father away — Founder: Saturday spot checks and escalation review.\n"+
+"• Founder away — Satish approves local dispatches for existing customers with no overdue bills (no amount limit) and sends the Founder a same-day WhatsApp list. New customers only once paid. Still waits for the Founder: customers with an overdue balance, outstation loads, and a new customer's cash bill on credit. \"Can't be reached\" = called twice within 30 minutes with no answer.",
+
+"HR-002":
+"Training is role-based: a new person is trained on a role's SOPs, not on another person's job.\n"+
+"1. Before hiring: decide which tasks move to the new role and write it up as a role section in this document.\n"+
+"2. Week 1: reads the role's SOPs and shadows the person currently doing the work.\n"+
+"3. Week 2: does the tasks while that person watches.\n"+
+"4. Week 3: works independently, with Satish checking in daily.\n"+
+"5. End of month 1: the Founder reviews and confirms the role.\n"+
+"Trainers: Satish for sales and store roles; Radhika for accounts roles.",
+
+"HR-003":
+"• Paid leave: 24 days per financial year (April–March) per person, about 2 a month. 24 is the yearly total: days can be taken together in one month, as long as the year's total stays within 24. Unused days lapse on 31 March (no carry-forward, no encashment). For the rest of FY 2026-27 (Dec 2026–March 2027), each person gets 2 days a month (8 days until 31 March 2027). Planned leave: at least one week's prior notice; the Founder approves.\n"+
+"• Unplanned leave (sickness, emergency): call the Founder directly, before 10 AM. A message alone is not enough. A call after 10 AM, or no call, is marked as loss of pay.\n"+
+"• Arriving after 11:30 AM is marked late.\n"+
+"• Attendance is marked on the biometric device every day (STO-001).\n"+
+"• The store is closed on Sunday. Festival holidays follow the 2027 list below.\n\n"+
+"2027 HOLIDAY LIST (for Maha Shivaratri, Secunderabad Bonalu, Dussehra and Deepavali, the day after is a holiday too. Dates are projected; recheck against the official Telangana 2027 list):\n"+
+"• 14 Jan 2027 (Thu) — Makar Sankranti\n"+
+"• 26 Jan 2027 (Tue) — Republic Day\n"+
+"• 7 Mar 2027 (Sun) — Day after Maha Shivaratri (already a Sunday)\n"+
+"• 22 Mar 2027 (Mon) — Holi\n"+
+"• 7 Apr 2027 (Wed) — Ugadi\n"+
+"• 15 Apr 2027 (Thu) — Sri Rama Navami\n"+
+"• ~20 Apr 2027 — Hanuman Jayanti (conditional half day: R.P. Road blocked; date to confirm)\n"+
+"• 26 Jul 2027 (Mon) — Day after Secunderabad Bonalu (Bonalu date to confirm)\n"+
+"• 15 Aug 2027 (Sun) — Independence Day (already a Sunday)\n"+
+"• 4 Sep 2027 (Sat) — Ganesh Chaturthi\n"+
+"• 2 Oct 2027 (Sat) — Gandhi Jayanti\n"+
+"• 9 Oct 2027 (Sat) — Dussehra\n"+
+"• 10 Oct 2027 (Sun) — Day after Dussehra (already a Sunday)\n"+
+"• 29 Oct 2027 (Fri) — Deepavali\n"+
+"• 30 Oct 2027 (Sat) — Day after Deepavali\n"+
+"• Cover for anyone absent follows HR-001.",
+
+"TRN-001":
+"First Monday of every month, 7:30–8:30 PM, after closing. Run by the Founder.\n"+
+"1. 15 min, everyone: what went wrong last month (missed follow-ups, stock differences, late dispatches).\n"+
+"2. 30 min, by role: revise one or two of their SOPs; Store Helpers use pictures and voice notes.\n"+
+"3. 15 min, quick check: simple questions or a short demonstration.\n\n"+
+"Rotation:\n"+
+"• January & July — Store Opening, Store Closing, Vehicle Check, Vehicle Use, Safety\n"+
+"• February & August — Stock Inward, Stock Placement, Dispatch & Packing\n"+
+"• March & September — Sales & Quotations, Pricing, New Customers, Customer Service, WhatsApp Templates\n"+
+"• April & October — Payment Follow-up, Accounts\n"+
+"• May & November — Stock Audit, Negative Stock, Damaged Stock, Returns\n"+
+"• June & December — Purchase, Petty Cash, Absence Cover, Attendance & Leave\n\n"+
+"Rule: if something goes wrong in a month, that SOP is covered first the next month, whatever the plan says.\n"+
+"Technical and product training is covered separately in PB1 Academy, not in this handbook.",
+
+"IT-001":
+"• Tally data is sent to the auditor's office every month.\n"+
+"• Daily Tally backup: Radhika takes a backup of the Tally data at the end of every working day, before closing, and keeps the copy off the office computer (pen drive or Google Drive).\n"+
+"• Once the new handbook sign-in is live, everyone signs in with their own Employee ID and PIN. Never share a PIN; Satish or the Founder resets a forgotten one.\n"+
+"• When someone leaves, the Founder removes their access to PB1 Core, the handbook, WhatsApp groups and Tally on their last day."
 };
 
 /* ---------------- API (demo or live) -------------------------------------- */
@@ -411,14 +872,21 @@ function demoApi(action, p){
   return new Promise(function(res){
     setTimeout(function(){
       if(action==='getRole') res({ok:true,data:demoRoleData((p.role_id||'').toUpperCase())});
-      else if(action==='getSOP') res({ok:true,data:{code:p.code,title_en:({ "STO-001":"Store Opening Procedure","SAFE-001":"Safety"})[p.code]||p.code,title_te:"",version:"1.2",effective_date:"2026-12-05",body_en:DEMO_SOP_BODY[p.code]||"[SAMPLE]",body_te:""}});
+      else if(action==='getSOP'){ var reg=sopReg(p.code)||{}; res({ok:true,data:{code:p.code,title_en:reg.title_en||p.code,title_te:"",version:"1.2",effective_date:"2026-12-05",dept:reg.dept||"",status:reg.status||"",body_en:SOP_BODY[p.code]||"[Content not loaded]",body_te:""}}); }
       else if(action==='getTraining') res({ok:true,data:[{month:"2026-12",sop_topics:"[SAMPLE] Opening / Closing / Vehicle",technical_topic:"Wires",questions_en:"",questions_te:""}]});
       else if(action==='acknowledge') res({ok:true,data:{AckID:'DEMO'}});
       else if(action==='login'){
-        var rid=empToRoleDemo(p.emp_id);
-        if(!rid) res({ok:false,code:'no_id'});
-        else if(!p.pin || String(p.pin).length<4) res({ok:false,code:'pin',triesLeft:4});
-        else { var rr=DEMO_ROLES[rid]; res({ok:true,data:Object.assign({token:'DEMO',role_id:rid},rr)}); }
+        var emp=String(p.emp_id||'').toUpperCase(), pin=String(p.pin||'').trim();
+        var rid=empToRoleDemo(emp);
+        if(!rid){ res({ok:false,code:'no_id'}); return; }
+        if((demoFails[emp]||0)>=DEMO_MAX_TRIES){ res({ok:false,code:'locked'}); return; }
+        if(pin!==DEMO_PIN){
+          demoFails[emp]=(demoFails[emp]||0)+1;
+          if(demoFails[emp]>=DEMO_MAX_TRIES){ res({ok:false,code:'locked'}); return; }
+          res({ok:false,code:'pin',triesLeft:DEMO_MAX_TRIES-demoFails[emp]}); return;
+        }
+        demoFails[emp]=0;
+        var rr=DEMO_ROLES[rid]; res({ok:true,data:Object.assign({token:'DEMO',role_id:rid},rr)});
       }
       else res({ok:true,data:null});
     }, 120);
@@ -457,6 +925,7 @@ function applyLang(){
 function render(){
   document.body.classList.toggle('auth', !state.session);
   if(!state.session){ renderLogin(); return; }
+  if(state.view && state.view.name==='pic'){ renderPic(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -516,6 +985,7 @@ function renderLogin(){
         '<div id="errbox"></div>'+
         '<button class="btn-signin" id="loginBtn" type="submit" disabled>'+esc(t('signInBtn'))+ICN.arrow+'</button>'+
         '<p class="help">'+esc(t('forgot'))+'</p>'+
+        (DEMO?'<div class="demohint"><b>Demo sign-in:</b> ID <b>PBG-EMP0007</b> (Arjun) or <b>PBG-EMP0001</b> (Founder) · PIN <b>1234</b>.<br>Type a wrong PIN 5 times to see the lockout. (Live app uses each person\'s real PB1 Core PIN.)</div>':'')+
       '</form>'+
       '<p class="vfoot">PowerBridge Global · SOP Gita v1.2 · effective 5 Dec 2026</p>'+
     '</section>'+
@@ -561,7 +1031,7 @@ function renderHome(){
   var r = state.allView || state.session;
   M.innerHTML = '<div id="home"></div>';
   var h=document.getElementById('home');
-  if(DEMO) h.innerHTML='<div class="demo-banner">Demo preview — v1.2 content. Photos are samples; some Telugu is pending check.</div>';
+  if(DEMO) h.innerHTML='<div class="demo-banner">Demo preview — v1.2 content. Picture cards are the handbook\'s own drawings; some Telugu is pending check.</div>';
   if(state.session.accessAll){
     h.innerHTML += '<button class="btn ghost" style="margin-bottom:12px" onclick="pickRole()">'+t('allroles')+'</button>';
   }
@@ -573,6 +1043,7 @@ function renderHome(){
     '<div id="covwrap"></div>'+
     '<div class="card"><h3>'+t('mysops')+'</h3>'+
       '<div class="searchbar"><input id="sopSearch" placeholder="'+t('search')+'"></div><div id="sops"></div></div>'+
+    (state.session.accessAll?picGuidesHtml(true):'')+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   loadRole(r.role_id);
 }
@@ -646,10 +1117,19 @@ function renderChecklist(items){
 function renderSOPList(sops){
   var el=document.getElementById('sops'); if(!el)return;
   if(!sops.length){ el.innerHTML='<div class="pending">'+t('nosops')+'</div>'; return; }
-  el.innerHTML=sops.map(function(s){
-    var title=state.lang==='te' ? (s.title_te|| s.title_en+' ') : esc(s.title_en);
-    return '<div class="item" onclick="openSOP(\''+esc(s.code)+'\')"><div class="main"><div class="t">'+title+'</div>'+
-      '<div class="s">'+esc(s.code)+' · '+t('version')+' '+esc(s.version)+'</div></div><div class="chev">›</div></div>';
+  // group by department, preserving register order
+  var order=[], byDept={};
+  sops.forEach(function(s){ var d=s.dept||'Other'; if(!byDept[d]){byDept[d]=[];order.push(d);} byDept[d].push(s); });
+  el.innerHTML=order.map(function(d){
+    var rows=byDept[d].map(function(s){
+      var title=state.lang==='te' ? (s.title_te|| esc(s.title_en)) : esc(s.title_en);
+      var badge = s.status && s.status.indexOf('Updated')>=0
+        ? '<span class="sop-badge upd">v1.2</span>'
+        : (s.status==='Live' ? '' : (s.status ? '<span class="sop-badge wip">•</span>' : ''));
+      return '<div class="item" onclick="openSOP(\''+esc(s.code)+'\')"><div class="main"><div class="t">'+title+' '+badge+'</div>'+
+        '<div class="s">'+esc(s.code)+'</div></div><div class="chev">›</div></div>';
+    }).join('');
+    return '<div class="depthead">'+esc(d)+'</div>'+rows;
   }).join('');
 }
 
@@ -662,12 +1142,18 @@ function renderSOP(code){
     var s=d.data;
     var te = state.lang==='te';
     var title = te ? (s.title_te||s.title_en) : s.title_en;
-    var body = te ? (s.body_te||('['+t('tel_soon')+']')) : (s.body_en||'');
+    var isFounder = !!(state.session && state.session.accessAll);
+    var bodyEn = s.body_en||'';
+    // [Open] lines are Founder decisions — hidden from other staff.
+    if(!isFounder){ bodyEn = bodyEn.split('\n').filter(function(l){ return l.indexOf('[Open]')<0; }).join('\n'); }
+    var body = te ? (s.body_te||('['+t('tel_soon')+']')) : bodyEn;
+    var statusPill = s.status ? '<span class="pill '+(s.status.indexOf('Updated')>=0?'gold':'')+'">'+esc(s.status)+'</span>' : '';
     M.innerHTML=
       '<button class="btn ghost" style="margin-bottom:12px" onclick="closeSOP()">‹ '+t('back')+'</button>'+
-      '<div class="card"><h2 class="'+(te?'te':'')+'">'+esc(title)+'</h2>'+
+      '<div class="card">'+(s.dept?'<div class="depthead" style="margin-top:0">'+esc(s.dept)+'</div>':'')+
+      '<h2 class="'+(te?'te':'')+'">'+esc(title)+'</h2>'+
       '<div class="sop-meta"><span class="pill">'+esc(s.code)+'</span>'+
-      '<span class="pill">'+t('version')+' '+esc(s.version)+'</span>'+
+      statusPill+
       '<span class="pill">'+t('effective')+' '+esc(s.effective_date)+'</span></div>'+
       '<div class="body-text '+(te?'te':'')+'">'+esc(body)+'</div></div>';
   });
@@ -684,7 +1170,9 @@ function renderHelperHome(){
       '<div class="muted">'+esc(state.session.role_name)+'</div>'+
       '<div class="clock" style="margin-top:8px;font-size:15px">📋 '+hello+'</div></div>'+
     '<div id="htop"></div><div id="hcards"></div>'+
+    '<div id="hpic"></div>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
+  var hp=document.getElementById('hpic'); if(hp) hp.innerHTML=picGuidesHtml(false);
   api('getRole',{role_id:state.session.role_id,token:tok()}).then(function(d){
     if(d.ok && d.data.topLine){ var ht=document.getElementById('htop'); if(ht) ht.innerHTML='<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><div style="font-size:15px">'+esc(d.data.topLine)+'</div></div>'; }
     var items=((d.ok&&d.data.checklist)||[]).filter(function(it){ return !itemDropped(it); });
@@ -703,10 +1191,9 @@ function helperCardHtml(it){
   var te = state.lang==='te';
   var lock = itemLocked(it);
   var cap = te ? (it.item_te ? esc(it.item_te) : '<span class="pending">'+t('tel_soon')+'</span>') : esc(it.item_en);
-  var brief = it.photo_brief||'';
-  var photo = it.image_url
-    ? '<div class="photo"><img loading="lazy" alt="" src="'+esc(it.image_url)+'"></div>'
-    : '<div class="photo ph"><div>📷 <b>'+(te?'ఫోటో త్వరలో':'Photo coming')+'</b>'+(brief?'<div style="font-size:12px;margin-top:4px;color:var(--muted)">'+esc(brief)+'</div>':'')+'</div></div>';
+  var photo = it.pic_key
+    ? '<div class="photo draw"><img loading="lazy" alt="" src="assets/steps/'+esc(it.pic_key)+'.svg"></div>'
+    : '';
   var hasAudio = !!it.audio_url;
   var speakArgs = "'"+esc(it.audio_url||'')+"'";
   return '<div class="hcard"'+(lock?' style="opacity:.55"':'')+'>'+
@@ -718,6 +1205,88 @@ function helperCardHtml(it){
     '</div></div>';
 }
 
+/* --- Picture guides: list of groups → full-screen card stepper ------------- */
+function picGuidesHtml(withPrint){
+  var te=state.lang==='te';
+  var head = te ? 'బొమ్మ గైడ్‌లు' : 'Picture guides';
+  var sub  = te ? 'ప్రతి దశ ఒక బొమ్మ కార్డు' : 'Every step as a picture card';
+  var h='<div class="card"><h3>📖 '+head+'</h3><div class="muted" style="margin:-4px 0 10px">'+sub+'</div>';
+  h+='<div class="piclist">';
+  PICSTEPS.forEach(function(g){
+    var title=te?(g.te||g.en):g.en;
+    h+='<button class="picg" onclick="openPic(\''+g.code+'\')">'+
+       '<img src="assets/steps/'+esc(g.steps[0].k)+'.svg" alt="">'+
+       '<div class="pt"><div class="t">'+esc(title)+'</div>'+
+       '<div class="s">'+esc(g.code.replace("STOCK-0089","STOCK-008/009"))+' · '+g.steps.length+' '+(te?'దశలు':'steps')+'</div></div>'+
+       (withPrint?'<span class="pr" onclick="event.stopPropagation();printPics(\''+g.code+'\')" title="Print">🖨</span>':'<span class="chev">›</span>')+
+       '</button>';
+  });
+  h+='</div>';
+  if(withPrint) h+='<button class="btn ghost" style="margin-top:12px" onclick="printPics(\'ALL\')">🖨 '+(te?'అన్ని కార్డులు ప్రింట్ (A4, పేజీకి 6)':'Print all cards (A4, 6 per page)')+'</button>';
+  h+='</div>';
+  return h;
+}
+function openPic(code){ state.view={name:'pic',code:code,idx:0}; render(); }
+function picClose(){ state.view=null; render(); }
+function picNav(d){ var g=picGroup(state.view.code); if(!g)return; var n=state.view.idx+d; if(n<0)n=0; if(n>g.steps.length-1)n=g.steps.length-1; state.view.idx=n; render(); }
+function renderPic(){
+  var te=state.lang==='te';
+  var g=picGroup(state.view.code); if(!g){ picClose(); return; }
+  var i=state.view.idx, st=g.steps[i], title=te?(g.te||g.en):g.en;
+  var cap = te ? st.te : st.en;
+  var backTxt = te?'వెనుకకు':'Back', nextTxt=te?'తర్వాత':'Next';
+  M.innerHTML=
+   '<div class="picview">'+
+     '<div class="picbar"><button class="x" onclick="picClose()" aria-label="Close">‹ '+esc(title)+'</button>'+
+       '<span class="step">'+(i+1)+' / '+g.steps.length+'</span></div>'+
+     '<div class="picprog"><span style="width:'+Math.round((i+1)/g.steps.length*100)+'%"></span></div>'+
+     '<div class="piccard">'+
+       '<div class="picimg"><img src="assets/steps/'+esc(st.k)+'.svg" alt=""></div>'+
+       '<div class="picbody"><div class="bignum">'+(i+1)+'</div>'+
+         '<button class="speak big" aria-label="play voice" onclick="playVoice(\'\',this)">🔈</button>'+
+         '<div class="picen">'+esc(st.en)+'</div>'+
+         '<div class="picte">'+esc(st.te)+'</div>'+
+       '</div>'+
+     '</div>'+
+     '<div class="picnav">'+
+       '<button class="back" '+(i===0?'disabled':'')+' onclick="picNav(-1)">← '+backTxt+'</button>'+
+       (i===g.steps.length-1
+         ? '<button class="next" onclick="picClose()">✓ '+(te?'పూర్తి':'Done')+'</button>'
+         : '<button class="next" onclick="picNav(1)">'+nextTxt+' →</button>')+
+     '</div>'+
+   '</div>';
+}
+/* Founder print view: all cards 6 per A4 page (print.css @media print). */
+function printPics(code){
+  var groups = code==='ALL' ? PICSTEPS : [picGroup(code)].filter(Boolean);
+  var cells='';
+  groups.forEach(function(g){
+    g.steps.forEach(function(st,i){
+      cells+='<div class="pcell"><div class="pc-top"><img src="assets/steps/'+st.k+'.svg" alt=""></div>'+
+        '<div class="pc-b"><span class="pc-n">'+(i+1)+'</span><div class="pc-en">'+esc(st.en)+'</div>'+
+        '<div class="pc-te">'+esc(st.te)+'</div><div class="pc-code">'+g.code.replace("STOCK-0089","STOCK-008/009")+'</div></div></div>';
+    });
+  });
+  var w=window.open('','_blank');
+  if(!w){ toast('Allow pop-ups to print'); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>PBG SOP Gita — picture cards</title>'+
+   '<style>@page{size:A4;margin:10mm}*{box-sizing:border-box}'+
+   'body{font-family:Inter,Arial,sans-serif;margin:0;color:#00132D}'+
+   '.sheet{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:88mm;gap:6mm}'+
+   '.pcell{border:2px solid #00132D;border-radius:6mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid}'+
+   '.pc-top{background:#F4F6F9;flex:1;display:flex;align-items:center;justify-content:center;padding:4mm}'+
+   '.pc-top img{width:100%;max-height:100%;max-width:70mm}'+
+   '.pc-b{padding:3mm 4mm 4mm;position:relative;border-top:2px solid #00132D}'+
+   '.pc-n{position:absolute;top:-7mm;left:4mm;width:11mm;height:11mm;border-radius:50%;background:#FEC229;color:#00132D;'+
+   'display:flex;align-items:center;justify-content:center;font-weight:800;font-size:6mm;border:1.5mm solid #fff}'+
+   '.pc-en{font-weight:700;font-size:4.2mm;margin:2mm 0 1mm;line-height:1.2}'+
+   '.pc-te{font-size:3.8mm;color:#20344f;line-height:1.35}'+
+   '.pc-code{position:absolute;top:3mm;right:4mm;font-size:3mm;color:#8094b0;font-weight:600}'+
+   '</style></head><body><div class="sheet">'+cells+'</div>'+
+   '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>'+
+   '</body></html>');
+  w.document.close();
+}
 /* Simple navy/gold placeholder image so the picture layout is visible in
    preview. Replaced by the real store photo (image_url) once provided. */
 function demoPhoto(label){

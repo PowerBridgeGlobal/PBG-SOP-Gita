@@ -22,9 +22,22 @@ var GEETA = {
   PROP_ALLOW_DEV_LOGIN: 'GEETA_ALLOW_DEV_LOGIN',
   PROP_GRACE_MINUTES:   'GEETA_GRACE_MINUTES',
   PROP_CORE_TOKEN:      'GEETA_CORE_TOKEN',   // shared secret so PB1 Core can embed the handbook without a second login
+  PROP_ROSTER_SHEET_ID: 'GEETA_ROSTER_SHEET_ID', // the PBG_Employee_Roster spreadsheet (holds EmpID + PIN)
   SHEET_NAME:           'PBG_Geeta',
-  SESSION_TTL_MIN:      720          // 12 hours
+  SESSION_TTL_MIN:      720,         // 12 hours
+  MAX_PIN_TRIES:        5,           // wrong PINs before the account is paused
+  LOCK_MINUTES:         15           // how long a paused account stays paused
 };
+
+/**
+ * The staff roster that holds each Employee ID and their PB1 Core PIN. This is
+ * the single source of truth for the PIN — Geeta never stores PINs. It is read
+ * ONLY to verify a sign-in. Override the ID with Script Property
+ * GEETA_ROSTER_SHEET_ID. Columns are found by header name (EmpID / PIN / Name /
+ * Active|Status), so the exact column order in the sheet does not matter.
+ */
+var DEFAULT_ROSTER_SHEET_ID = '1FW2hMI5fMwd4U1ENdywp61iL94sk1dQXkCU5tm1z6JM';
+var ROSTER_TAB = '';   // blank = use the first sheet in that spreadsheet
 
 // Roles allowed to view ALL roles/SOPs (everyone else sees only their own).
 var VIEW_ALL_ROLES = ['FOUNDER', 'ADMIN', 'SATISH'];
@@ -64,7 +77,9 @@ var SCHEMA = {
   // ---- System ----
   Sessions:        ['Token','EmpID','RoleID','Name','AccessAll','PricingOK','CreatedAt','ExpiresAt'],
   AuditLog:        ['Timestamp','User','Role','Device','Entity','Action','RecordID','PreviousValue','NewValue'],
-  AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason']
+  AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason'],
+  SignInLog:       ['Timestamp','EmpID','Result','Reason','Device'],
+  LoginLocks:      ['EmpID','Fails','LockedUntil','LastFailAt','UpdatedAt']
 };
 
 /**

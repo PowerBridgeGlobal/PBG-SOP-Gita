@@ -4,6 +4,11 @@
  * project, then Run setupGeeta, Run seedV11, and Deploy as a Web app.
  * (This is Config + Lib + Bootstrap + Api + Seed_v11 + Seed_StoreHelper
  *  concatenated — Apps Script runs all files as one, so order is fine.)
+ *
+ * v1.2: sign-in verifies the PIN against the PBG_Employee_Roster sheet
+ * (same PIN as PB1 Core), pauses an account after 5 wrong tries, and logs
+ * every attempt to SignInLog. Set Script Property GEETA_ROSTER_SHEET_ID if
+ * the roster is not the default sheet. Unlock with unlockSignIn_("PBG-EMP00xx").
  */
 
 // =====================================================================
@@ -33,9 +38,22 @@ var GEETA = {
   PROP_ALLOW_DEV_LOGIN: 'GEETA_ALLOW_DEV_LOGIN',
   PROP_GRACE_MINUTES:   'GEETA_GRACE_MINUTES',
   PROP_CORE_TOKEN:      'GEETA_CORE_TOKEN',   // shared secret so PB1 Core can embed the handbook without a second login
+  PROP_ROSTER_SHEET_ID: 'GEETA_ROSTER_SHEET_ID', // the PBG_Employee_Roster spreadsheet (holds EmpID + PIN)
   SHEET_NAME:           'PBG_Geeta',
-  SESSION_TTL_MIN:      720          // 12 hours
+  SESSION_TTL_MIN:      720,         // 12 hours
+  MAX_PIN_TRIES:        5,           // wrong PINs before the account is paused
+  LOCK_MINUTES:         15           // how long a paused account stays paused
 };
+
+/**
+ * The staff roster that holds each Employee ID and their PB1 Core PIN. This is
+ * the single source of truth for the PIN — Geeta never stores PINs. It is read
+ * ONLY to verify a sign-in. Override the ID with Script Property
+ * GEETA_ROSTER_SHEET_ID. Columns are found by header name (EmpID / PIN / Name /
+ * Active|Status), so the exact column order in the sheet does not matter.
+ */
+var DEFAULT_ROSTER_SHEET_ID = '1FW2hMI5fMwd4U1ENdywp61iL94sk1dQXkCU5tm1z6JM';
+var ROSTER_TAB = '';   // blank = use the first sheet in that spreadsheet
 
 // Roles allowed to view ALL roles/SOPs (everyone else sees only their own).
 var VIEW_ALL_ROLES = ['FOUNDER', 'ADMIN', 'SATISH'];
@@ -75,7 +93,9 @@ var SCHEMA = {
   // ---- System ----
   Sessions:        ['Token','EmpID','RoleID','Name','AccessAll','PricingOK','CreatedAt','ExpiresAt'],
   AuditLog:        ['Timestamp','User','Role','Device','Entity','Action','RecordID','PreviousValue','NewValue'],
-  AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason']
+  AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason'],
+  SignInLog:       ['Timestamp','EmpID','Result','Reason','Device'],
+  LoginLocks:      ['EmpID','Fails','LockedUntil','LastFailAt','UpdatedAt']
 };
 
 /**
@@ -345,34 +365,144 @@ function requireUser_(p) {
 }
 
 /**
- * Real login: EmpID + PIN. The PIN is the SAME as PB1 Core — we verify it by
- * asking Core's own login endpoint, so there is one source of truth and no PIN
- * is stored in Geeta. The EmpID must be linked to a Geeta role (Roles.emp_id).
+ * Real login: Employee ID + PIN. The PIN is the SAME as PB1 Core — we read it
+ * from the PBG_Employee_Roster sheet (the single source of truth). Geeta NEVER
+ * stores a PIN; it only reads the roster to compare at sign-in. The EmpID must
+ * also be linked to a Geeta role (Roles.emp_id).
+ *
+ * Safety: after GEETA.MAX_PIN_TRIES wrong PINs the account is paused for
+ * GEETA.LOCK_MINUTES (tracked in the LoginLocks tab). Every attempt — good or
+ * bad — is written to SignInLog. The UI shows how many tries are left and a
+ * clear "paused" message; it is the SERVER that enforces this, not the screen.
+ *
+ * Returns a `code` the UI maps to a friendly message:
+ *   no_id | pin (+triesLeft) | locked | inactive | network
  */
 function login_(p) {
-  var empId = String(p.emp_id || p.employeeId || '').trim();
-  var pin = String(p.pin || '').trim();
-  if (!empId || !pin) return { ok: false, error: 'Employee ID and PIN are required.' };
+  var empId = String(p.emp_id || p.employeeId || '').trim().toUpperCase();
+  var pin   = String(p.pin || '').trim();
+  if (!empId || !pin) return { ok: false, code: 'missing', error: 'Employee ID and PIN are required.' };
 
+  // 1) Account paused?
+  var lk = loginLock_(empId);
+  if (lk.lockedUntil && new Date(lk.lockedUntil) > new Date()) {
+    signInLog_(empId, 'locked', 'attempt while paused');
+    return { ok: false, code: 'locked', error: 'Sign-in is paused for safety. Ask Satish or the Founder to unlock it.' };
+  }
+
+  // 2) Must be a known handbook role.
   var role = readTable_('Roles').filter(function (r) {
-    return String(r.emp_id).trim().toUpperCase() === empId.toUpperCase();
+    return String(r.emp_id).trim().toUpperCase() === empId;
   })[0];
-  if (!role) { denial_({ EmpID: empId }, 'login', 'login', 'no Geeta role for Employee ID'); return { ok: false, error: 'This Employee ID is not set up in the handbook yet. Please ask the Founder.' }; }
+  if (!role) {
+    denial_({ EmpID: empId }, 'login', 'login', 'no Geeta role for Employee ID');
+    signInLog_(empId, 'no_id', 'not linked to a handbook role');
+    return { ok: false, code: 'no_id', error: 'This Employee ID is not set up in the handbook yet. Please ask the Founder.' };
+  }
 
-  var coreUrl = PropertiesService.getScriptProperties().getProperty('GEETA_CORE_API_URL') || DEFAULT_CORE_API_URL;
-  var v = verifyWithCore_(coreUrl, empId, pin);
-  if (!v.ok) return { ok: false, error: v.error || 'Wrong Employee ID or PIN.' };
+  // 3) Verify the PIN against the roster sheet.
+  var rr = rosterLookup_(empId);
+  if (rr.error) { signInLog_(empId, 'network', rr.error); return { ok: false, code: 'network', error: 'Could not read the staff roster. Please try again.' }; }
+  if (!rr.found) { signInLog_(empId, 'no_id', 'not in roster'); return { ok: false, code: 'no_id', error: 'This Employee ID is not in the staff roster.' }; }
+  if (rr.active === false) { signInLog_(empId, 'inactive', 'roster marks inactive'); return { ok: false, code: 'inactive', error: 'This account is not active. Please speak to the Founder.' }; }
 
+  if (String(rr.pin) !== pin) {
+    var f = registerFail_(empId);
+    if (f.locked) { signInLog_(empId, 'locked', GEETA.MAX_PIN_TRIES + ' wrong PINs'); return { ok: false, code: 'locked', error: 'Sign-in is paused for safety. Ask Satish or the Founder to unlock it.' }; }
+    signInLog_(empId, 'bad_pin', f.triesLeft + ' tries left');
+    return { ok: false, code: 'pin', triesLeft: f.triesLeft, error: 'That PIN does not match.' };
+  }
+
+  // 4) Success — clear any failed-try count and open a session.
+  clearFails_(empId);
   var roleId = String(role.role_id).toUpperCase();
   var now = new Date(), exp = new Date(now.getTime() + GEETA.SESSION_TTL_MIN * 60000);
   var token = Utilities.getUuid();
   var accessAll = VIEW_ALL_ROLES.indexOf(roleId) >= 0;
   var pricingOk = PRICING_ROLES.indexOf(roleId) >= 0;
   appendRow_('Sessions', {
-    Token: token, EmpID: empId, RoleID: roleId, Name: v.name || role.person,
+    Token: token, EmpID: empId, RoleID: roleId, Name: rr.name || role.person,
     AccessAll: accessAll, PricingOK: pricingOk, CreatedAt: now, ExpiresAt: exp
   }, { EmpID: empId, RoleID: roleId });
-  return { ok: true, data: { token: token, role_id: roleId, name: v.name || role.person, accessAll: accessAll, pricingOK: pricingOk, helper_mode: role.helper_mode } };
+  signInLog_(empId, 'success', roleId);
+  return { ok: true, data: { token: token, role_id: roleId, name: rr.name || role.person, accessAll: accessAll, pricingOK: pricingOk, helper_mode: role.helper_mode } };
+}
+
+/**
+ * Read the roster sheet and find one Employee ID. Columns are matched by header
+ * name so the sheet's column order does not matter. Returns
+ * {found, pin, name, active} or {error} if the sheet can't be read.
+ */
+function rosterLookup_(empId) {
+  try {
+    var id = PropertiesService.getScriptProperties().getProperty(GEETA.PROP_ROSTER_SHEET_ID) || DEFAULT_ROSTER_SHEET_ID;
+    var ss = SpreadsheetApp.openById(id);
+    var sh = ROSTER_TAB ? ss.getSheetByName(ROSTER_TAB) : ss.getSheets()[0];
+    if (!sh) return { error: 'roster tab not found' };
+    var vals = sh.getDataRange().getValues();
+    if (vals.length < 2) return { found: false };
+    var H = vals[0].map(function (h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    function col(cands) {
+      for (var i = 0; i < H.length; i++) for (var j = 0; j < cands.length; j++)
+        if (H[i] === cands[j] || H[i].indexOf(cands[j]) >= 0) return i;
+      return -1;
+    }
+    var ce = col(['empid', 'employeeid', 'employeeno', 'employeenumber', 'emp', 'empno']);
+    var cp = col(['pin', 'pincode', 'passcode', 'password']);
+    var cn = col(['name', 'employeename', 'fullname']);
+    var cs = col(['active', 'status', 'isactive', 'enabled']);
+    if (ce < 0 || cp < 0) return { error: 'roster is missing an Employee ID or PIN column' };
+    for (var r = 1; r < vals.length; r++) {
+      if (String(vals[r][ce]).trim().toUpperCase() === empId) {
+        var active = true;
+        if (cs >= 0) {
+          var sv = String(vals[r][cs]).trim().toLowerCase();
+          active = !(sv === 'inactive' || sv === 'n' || sv === 'no' || sv === 'false' || sv === '0' || sv === 'disabled' || sv === 'left' || sv === 'resigned');
+        }
+        return { found: true, pin: String(vals[r][cp]).trim(), name: cn >= 0 ? vals[r][cn] : '', active: active };
+      }
+    }
+    return { found: false };
+  } catch (e) { return { error: String((e && e.message) || e) }; }
+}
+
+/* ---- sign-in attempt tracking + lockout (Geeta's own tabs; roster stays read-only) ---- */
+function loginLock_(empId) {
+  var row = readTable_('LoginLocks').filter(function (r) { return String(r.EmpID).toUpperCase() === empId; })[0];
+  return row ? { fails: Number(row.Fails || 0), lockedUntil: row.LockedUntil } : { fails: 0, lockedUntil: '' };
+}
+function registerFail_(empId) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    var cur = loginLock_(empId), fails = cur.fails + 1, lockedUntil = '', locked = false;
+    if (fails >= GEETA.MAX_PIN_TRIES) { locked = true; lockedUntil = new Date(Date.now() + GEETA.LOCK_MINUTES * 60000); }
+    upsertLock_(empId, { Fails: fails, LockedUntil: lockedUntil, LastFailAt: new Date(), UpdatedAt: new Date() });
+    return { locked: locked, triesLeft: Math.max(0, GEETA.MAX_PIN_TRIES - fails) };
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+function clearFails_(empId) { upsertLock_(empId, { Fails: 0, LockedUntil: '', UpdatedAt: new Date() }); }
+function upsertLock_(empId, patch) {
+  var ok = updateFirst_('LoginLocks', 'EmpID', empId, patch, { EmpID: empId, RoleID: 'SYSTEM' });
+  if (!ok) {
+    var obj = { EmpID: empId, Fails: 0, LockedUntil: '', LastFailAt: '', UpdatedAt: new Date() };
+    Object.keys(patch).forEach(function (k) { obj[k] = patch[k]; });
+    appendRow_('LoginLocks', obj, { EmpID: empId, RoleID: 'SYSTEM' });
+  }
+}
+function signInLog_(empId, result, reason) {
+  try { sheet_('SignInLog').appendRow([new Date(), empId, result, reason || '', 'web']); } catch (e) {}
+}
+
+/**
+ * Unlock a paused account (Founder/Satish only). Call from the editor as
+ * unlockSignIn('PBG-EMP0007') or wire to an endpoint later.
+ */
+function unlockSignIn_(empId) {
+  empId = String(empId || '').trim().toUpperCase();
+  clearFails_(empId);
+  signInLog_(empId, 'unlocked', 'manual unlock');
+  return { ok: true };
 }
 
 /**
