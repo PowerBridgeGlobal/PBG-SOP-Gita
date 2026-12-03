@@ -187,6 +187,23 @@
   .dcheck.on .box{background:var(--navy);border-color:var(--navy);color:#fff;}
   .dcheck .dtxt{flex:1;font-size:14.5px;line-height:1.45;}
   .dcheck.on .dtxt{color:var(--muted);text-decoration:line-through;}
+  /* task status control ("Couldn't do") */
+  .musttag{margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;
+    background:#fdeaea;color:#b23b32;border:1px solid #f3c6c2;border-radius:5px;padding:1px 6px;}
+  .tctl{display:flex;gap:8px;margin-top:12px;}
+  .tbtn{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);
+    font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;}
+  .tbtn.d.on{background:#1f7a46;border-color:#1f7a46;color:#fff;}
+  .tbtn.l.on{background:var(--gold);border-color:var(--gold);color:#3a2d00;}
+  .tbtn.c.on{background:#b23b32;border-color:#b23b32;color:#fff;}
+  .rwrap{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+  .rlabel{font-size:13px;font-weight:700;margin-bottom:8px;}
+  .rchips{display:flex;flex-wrap:wrap;gap:7px;}
+  .rchip{padding:7px 11px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);
+    font-size:13px;color:var(--ink);cursor:pointer;}
+  .rchip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .mustwarn{margin-top:10px;font-size:13px;font-weight:700;color:#b23b32;}
+  .laterwrap{margin-top:10px;font-size:13.5px;color:var(--muted);}
   .te .body-text, .body-text.te{font-family:'Noto Sans Telugu','Inter',sans-serif;}
 
   .searchbar input{width:100%;min-height:var(--tap);border:1px solid var(--border);border-radius:14px;
@@ -409,10 +426,10 @@ var V12_DESKS = {
     {t:"11:15–11:30",en:"Bike out; ramp and chain",te:"బండి బయటకు, ర్యాంప్, చైన్",pk:"STO-001-4"},
     {t:"11:15–11:30",en:"Water, dustbin covers, bottles on tables",te:"నీళ్లు, డస్ట్‌బిన్ కవర్, టేబుల్ మీద బాటిల్స్",pk:"STO-001-5"},
     {t:"As it comes",en:"New stock: count it, then put it on its shelf code",te:"లెక్కపెట్టి, దాని షెల్ఫ్‌లో పెట్టండి",pk:"STO-004-1"},
-    {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",pk:"STOCK-005-1"},
+    {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",pk:"STOCK-005-1",md:true},
     {t:"7:00–7:20",en:"Stock back on shelves",te:"సామాను షెల్ఫ్‌లో సర్దండి",pk:"STO-003-1"},
     {t:"7:20–7:30",en:"Pack tomorrow's parcels; garbage out",te:"రేపటి ప్యాకింగ్, చెత్త బయట",pk:"STO-003-2"},
-    {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",pk:"STO-003-5"},
+    {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",pk:"STO-003-5",md:true},
     {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-09"}
   ],
   NAGENDER:[
@@ -503,7 +520,7 @@ function demoRoleData(id){
   var r = DEMO_ROLES[id];
   var desk = (V12_DESKS[id]||[]).map(function(x,i){
     return {order:i+1, time_block:x.t, item_en:x.en, item_te:x.te||'',
-      image_url:'', pic_key:x.pk||'', audio_url:'',
+      image_url:'', pic_key:x.pk||'', audio_url:'', must_do:!!x.md,
       days:x.days||null, live_from:x.live_from||'', lunch:!!x.lunch, rule:!!x.rule};
   });
   var resp = r.responsibilities_en || V12_RESP[id] || '';
@@ -944,6 +961,7 @@ function render(){
   if(!state.session){ renderLogin(); return; }
   if(state.view && state.view.name==='pic'){ renderPic(); return; }
   if(state.view && state.view.name==='dispatch'){ renderDispatch(); return; }
+  if(state.view && state.view.name==='training'){ renderTraining(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -1056,6 +1074,7 @@ function renderHome(){
   h.innerHTML +=
     '<div class="card"><h2>'+esc(r.role_name)+'</h2><div class="muted">'+esc(r.person||'')+'</div></div>'+
     (dispatchAllowed()?'<button class="btn" style="width:100%;margin-bottom:12px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
+    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
     '<div id="topline"></div>'+
     '<div class="card"><h3>'+t('resp')+'</h3><div id="resp"><div class="muted">'+t('loading')+'</div></div></div>'+
     '<div class="card"><h3>'+t('checklist')+'</h3><div id="cl"></div></div>'+
@@ -1063,6 +1082,7 @@ function renderHome(){
     '<div class="card"><h3>'+t('mysops')+'</h3>'+
       '<div class="searchbar"><input id="sopSearch" placeholder="'+t('search')+'"></div><div id="sops"></div></div>'+
     (state.session.accessAll?picGuidesHtml(true):'')+
+    (state.session.accessAll?learningGuardHtml():'')+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   loadRole(r.role_id);
 }
@@ -1189,9 +1209,10 @@ function renderHelperHome(){
       '<div class="muted">'+esc(state.session.role_name)+'</div>'+
       '<div class="clock" style="margin-top:8px;font-size:15px">📋 '+hello+'</div></div>'+
     '<div id="htop"></div>'+
-    (dispatchAllowed()?'<button class="btn" style="width:100%;margin:4px 0 14px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
+    (dispatchAllowed()?'<button class="btn" style="width:100%;margin:4px 0 10px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
     '<div id="hcards"></div>'+
     '<div id="hpic"></div>'+
+    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   var hp=document.getElementById('hpic'); if(hp) hp.innerHTML=picGuidesHtml(false);
   api('getRole',{role_id:state.session.role_id,token:tok()}).then(function(d){
@@ -1217,13 +1238,16 @@ function helperCardHtml(it){
     : '';
   var hasAudio = !!it.audio_url;
   var speakArgs = "'"+esc(it.audio_url||'')+"'";
+  var mustTag = it.must_do ? '<span class="musttag">'+(te?'తప్పనిసరి':'must-do')+'</span>' : '';
   return '<div class="hcard"'+(lock?' style="opacity:.55"':'')+'>'+
-    '<div class="clock">🕐 '+esc(it.time_block||'')+(lock?' · '+(te?'ప్రారంభం ':'Starts ')+esc(lock):'')+'</div>'+
+    '<div class="clock">🕐 '+esc(it.time_block||'')+(lock?' · '+(te?'ప్రారంభం ':'Starts ')+esc(lock):'')+mustTag+'</div>'+
     photo+
     '<div class="hrow"><div class="num">'+(lock?'🔒':esc(it.order))+'</div>'+
     '<div class="cap">'+cap+'</div>'+
     (lock?'':'<button class="speak" aria-label="play voice" onclick="playVoice('+speakArgs+',this)">'+(hasAudio?'🔊':'🔈')+'</button>')+
-    '</div></div>';
+    '</div>'+
+    (lock?'':taskControlHtml(it))+
+    '</div>';
 }
 
 /* --- Picture guides: list of groups → full-screen card stepper ------------- */
@@ -1386,6 +1410,86 @@ function renderDispatch(){
       '<button class="btn ghost" style="flex:1" onclick="dispatchReset()">'+(te?'కొత్త డిస్పాచ్':'New dispatch')+'</button>'+
       '<button class="btn" style="flex:1" onclick="closeDispatch()">'+t('back')+'</button>'+
     '</div>';
+}
+
+/* --- "Couldn't do" reasons (Delivery G) ----------------------------------- *
+   DRAFT reason set — fits PBG's work; awaiting the Founder's exact wording.
+   A task can be marked Done, Later/Tomorrow, or Couldn't do (+ reason). A
+   must_do task cannot be quietly deferred: skipping it flags "tell Satish". *
+   Demo keeps the status in memory; live saves it to the dispatch/task log.   */
+var CANT_REASONS=[
+ {k:'stock', en:'Out of stock / material not here',       te:'సామాను లేదు / స్టాక్ అయిపోయింది'},
+ {k:'ok',    en:"Waiting for Satish's OK",                te:'సతీష్ OK కోసం ఆగుతున్నా'},
+ {k:'cust',  en:'Customer not reachable',                 te:'కస్టమర్ అందుబాటులో లేరు'},
+ {k:'veh',   en:'Vehicle problem',                        te:'బండి సమస్య'},
+ {k:'time',  en:'Ran out of time today',                  te:'ఈరోజు సమయం సరిపోలేదు'},
+ {k:'short', en:'Short-handed / someone absent',          te:'మనిషి తక్కువ / ఎవరో రాలేదు'},
+ {k:'system',en:'System / power / internet down',         te:'సిస్టమ్ / కరెంట్ / ఇంటర్నెట్ లేదు'},
+ {k:'other', en:'Other',                                  te:'ఇతర'}
+];
+function taskKey(it){ return 'T'+(it.order||'')+'|'+String(it.item_en||'').slice(0,24); }
+function taskStatus(key){ if(!state.taskStatus)state.taskStatus={}; return state.taskStatus[key]||{}; }
+function setTaskStatus(key,st){ if(!state.taskStatus)state.taskStatus={}; var cur=state.taskStatus[key]||{};
+  if(cur.status===st){ state.taskStatus[key]={}; } else { state.taskStatus[key]={status:st,reason:cur.reason||'',note:cur.note||''}; }
+  render(); }
+function setTaskReason(key,rk){ if(!state.taskStatus)state.taskStatus={}; var cur=state.taskStatus[key]||{status:'cant'}; cur.reason=rk; state.taskStatus[key]=cur; render(); }
+/* Status control + reason picker shown under a task card. */
+function taskControlHtml(it){
+  var te=state.lang==='te', key=taskKey(it), s=taskStatus(key), mustDo=!!it.must_do;
+  var L={done:te?'అయింది':'Done', later:te?'తర్వాత':'Later', cant:te?'చేయలేకపోయా':"Couldn't do"};
+  var btn=function(st,txt,cls){ return '<button class="tbtn '+cls+(s.status===st?' on':'')+'" onclick="setTaskStatus(\''+key+'\',\''+st+'\')">'+txt+'</button>'; };
+  var row='<div class="tctl">'+btn('done',L.done,'d')+btn('later',L.later,'l')+btn('cant',L.cant,'c')+'</div>';
+  if(s.status==='cant'){
+    var chips=CANT_REASONS.map(function(r){ return '<button class="rchip'+(s.reason===r.k?' on':'')+'" onclick="setTaskReason(\''+key+'\',\''+r.k+'\')">'+esc(te?r.te:r.en)+'</button>'; }).join('');
+    row+='<div class="rwrap"><div class="rlabel">'+(te?'ఎందుకు చేయలేకపోయారు?':'Why couldn\'t it be done?')+'</div><div class="rchips">'+chips+'</div>'+
+      (mustDo?'<div class="mustwarn">⚠ '+(te?'ఇది తప్పనిసరి పని — వెంటనే సతీష్‌కు చెప్పండి.':'This is a must-do task — tell Satish now.')+'</div>':'')+'</div>';
+  } else if(s.status==='later'){
+    row+='<div class="laterwrap">⏳ '+(te?'తర్వాత / రేపు చేయాలి':'Marked for later / tomorrow')+(mustDo?' · <b>'+(te?'తప్పనిసరి':'must-do')+'</b>':'')+'</div>';
+  }
+  return row;
+}
+
+/* --- Training module (Delivery H) ----------------------------------------- */
+var TRN_ROTATION=[
+ {m:[1,7],  label:'January & July',      topics:'Store Opening, Store Closing, Vehicle Check, Vehicle Use, Safety'},
+ {m:[2,8],  label:'February & August',   topics:'Stock Inward, Stock Placement, Dispatch & Packing'},
+ {m:[3,9],  label:'March & September',   topics:'Sales & Quotations, Pricing, New Customers, Customer Service, WhatsApp Templates'},
+ {m:[4,10], label:'April & October',     topics:'Payment Follow-up, Accounts'},
+ {m:[5,11], label:'May & November',      topics:'Stock Audit, Negative Stock, Damaged Stock, Returns'},
+ {m:[6,12], label:'June & December',     topics:'Purchase, Petty Cash, Absence Cover, Attendance & Leave'}
+];
+function openTraining(){ state.view={name:'training'}; render(); }
+function renderTraining(){
+  var te=state.lang==='te', mon=new Date().getMonth()+1;
+  var rows=TRN_ROTATION.map(function(r){
+    var now=r.m.indexOf(mon)>=0;
+    return '<div class="item'+(now?'':'')+'" style="'+(now?'border-color:var(--gold);background:var(--gold-soft)':'')+'">'+
+      '<div class="main"><div class="t">'+esc(r.label)+(now?' <span class="sop-badge upd">'+(te?'ఈ నెల':'This month')+'</span>':'')+'</div>'+
+      '<div class="s">'+esc(r.topics)+'</div></div></div>';
+  }).join('');
+  M.innerHTML=
+    '<button class="btn ghost" style="margin-bottom:12px" onclick="state.view=null;render()">‹ '+t('back')+'</button>'+
+    '<div class="card"><h2>🎓 '+(te?'ఈ నెల శిక్షణ':'Monthly training')+'</h2>'+
+      '<div class="muted" style="margin:-4px 0 8px">TRN-001 · '+(te?'ప్రతి నెల మొదటి సోమవారం':'First Monday of every month')+'</div>'+
+      '<div class="body-text">'+esc("First Monday of every month, 7:30–8:30 PM, after closing. Run by the Founder.\n1. 15 min, everyone: what went wrong last month.\n2. 30 min, by role: revise one or two SOPs; Store Helpers use the picture cards and voice notes.\n3. 15 min, quick check: simple questions or a short demonstration.")+'</div></div>'+
+    '<div class="card"><h3>'+(te?'నెలవారీ క్రమం':'Monthly rotation')+'</h3>'+rows+
+      '<div class="muted" style="font-size:12.5px;margin-top:10px">'+esc("Rule: if something went wrong in a month, that SOP is covered first the next month, whatever the plan says. Technical and product training is in PB1 Academy, not here.")+'</div></div>';
+}
+
+/* --- Learning-agent guardrails (Delivery H) — shown to Founder/managers --- */
+function learningGuardHtml(){
+  var te=state.lang==='te';
+  var items=[
+    te?'ఇది SOP ను తనంతట తానే మార్చదు — అన్నీ సలహాలు మాత్రమే.':'It never changes an SOP on its own — everything is only a suggestion.',
+    te?'ప్రతి మార్పును ఫౌండర్ ఆమోదించాలి; ఆమోదం లేకుండా ఏదీ లైవ్ కాదు.':'The Founder approves every change; nothing goes live without approval.',
+    te?'మొదటి 6 వారాలు సలహాలు ఆఫ్‌లో ఉంటాయి (గమనిస్తుంది మాత్రమే).':'Suggestions are OFF for the first 6 weeks (it only watches and learns).',
+    te?'ఇది కస్టమర్‌లను గానీ సిబ్బందిని గానీ సంప్రదించదు.':'It never contacts customers or staff.',
+    te?'ధర, PIN, హాజరు grace విలువ దీనికి ఎప్పటికీ కనిపించవు.':'It never sees pricing, PINs or the attendance grace value.',
+    te?'ఫీడ్‌బ్యాక్ నుండి చిన్న పద సవరణలు మాత్రమే సూచిస్తుంది; విధానాన్ని సృష్టించదు.':'It only suggests small wording fixes from feedback; it never invents policy.'
+  ];
+  return '<div class="card" style="border-color:var(--gold)"><h3>🛡 '+(te?'మార్పులు ఎలా జరుగుతాయి (హద్దులు)':'How changes happen (guardrails)')+'</h3>'+
+    '<ul style="margin:0;padding-left:20px">'+items.map(function(x){return '<li style="margin-bottom:6px">'+esc(x)+'</li>';}).join('')+'</ul>'+
+    '<div class="muted" style="font-size:12.5px;margin-top:8px">'+(te?'ప్రస్తుత స్థితి: సలహాలు ఆఫ్ (ఫేజ్ 3 తర్వాత ఫౌండర్ ఆన్ చేస్తారు).':'Current status: suggestions OFF (the Founder turns them on later, in Phase 3).')+'</div></div>';
 }
 
 /* Simple navy/gold placeholder image so the picture layout is visible in
