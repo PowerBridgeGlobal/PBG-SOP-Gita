@@ -28,8 +28,10 @@ All the backend is in a single file in your repo:
    PBG Geeta (unsafe)** → **Allow**.
 9. Wait for "Execution completed". (Your **PBG_Geeta** sheet now exists in Drive —
    its link is printed in the **Execution log** at the bottom.)
-10. Choose **`seedV11`** in the dropdown → **▶ Run**. (Loads the roles, training
-    calendar, 24-SOP register, and the Store Helper content.)
+10. Choose **`seedV12`** in the dropdown → **▶ Run**. (Loads the full v1.2
+    handbook: all 26 SOP bodies by department, the role responsibilities, every
+    role's desk-sheet checklist with the picture-card links, the training
+    rotation, and the Versions row. Sets every v1.2 SOP to Approved.)
 
 ## Part 4 — Publish as a web app
 11. Top-right: **Deploy → New deployment**.

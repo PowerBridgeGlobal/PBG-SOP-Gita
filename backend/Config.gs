@@ -56,9 +56,9 @@ var DEFAULT_CORE_API_URL = 'https://script.google.com/macros/s/AKfycbz3HqtrB6fF3
  */
 var SCHEMA = {
   // ---- Phase 1: handbook content ----
-  SOPs:            ['SopID','code','title_en','title_te','department','version','effective_date','body_en','body_te','status','owner_role','created_at','updated_at','archived'],
+  SOPs:            ['SopID','code','title_en','title_te','department','version','effective_date','body_en','body_te','status','reg_status','owner_role','created_at','updated_at','archived'],
   Roles:           ['role_id','role_name','person','emp_id','reports_to','responsibilities_en','responsibilities_te','measured_by_en','measured_by_te','helper_mode','customer_contact_allowed','created_at','updated_at'],
-  Checklists:      ['ChecklistID','role_id','order','item_en','item_te','time_block','frequency','sop_code','image_url','audio_url','created_at','updated_at'],
+  Checklists:      ['ChecklistID','role_id','order','item_en','item_te','time_block','frequency','sop_code','pic_key','image_url','audio_url','must_do','days','live_from','lunch','rule','created_at','updated_at'],
   RoleSOPs:        ['role_id','sop_code'],
   Cover:           ['absent_role_id','covering_role_id','tasks','created_at'],
   Pricing:         ['category','quote_margin','satish_limit','floor'],   // Founder/Satish only

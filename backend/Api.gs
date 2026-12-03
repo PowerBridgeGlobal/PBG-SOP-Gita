@@ -298,14 +298,22 @@ function getRole_(user, roleId) {
   if (!canViewRole_(user, roleId)) { denial_(user, 'role', 'get:' + roleId, 'row-scope: own role only'); return { ok: false, error: 'You can only view your own role.' }; }
   var role = readTable_('Roles').filter(function (r) { return r.role_id === roleId; })[0];
   if (!role) return { ok: false, error: 'Role not found.' };
+  // Checklist → the exact shape the app expects (arrays/booleans, picture key).
   var checklist = readTable_('Checklists')
     .filter(function (c) { return String(c.role_id).toUpperCase() === roleId; })
-    .sort(function (a, b) { return Number(a.order || 0) - Number(b.order || 0); });
-  var codes = readTable_('RoleSOPs').filter(function (x) { return String(x.role_id).toUpperCase() === roleId; })
-    .map(function (x) { return x.sop_code; });
+    .sort(function (a, b) { return Number(a.order || 0) - Number(b.order || 0); })
+    .map(function (c) {
+      var days = c.days ? String(c.days).split(/[\s,]+/).filter(function (x) { return x; }) : null;
+      return { order: c.order, time_block: c.time_block, item_en: c.item_en, item_te: c.item_te,
+        pic_key: c.pic_key || '', image_url: c.image_url || '', audio_url: c.audio_url || '',
+        must_do: truthy_(c.must_do), days: days, live_from: c.live_from || '',
+        lunch: truthy_(c.lunch), rule: truthy_(c.rule) };
+    });
+  // Whole handbook register (Founder approved it as visible to all), pricing-gated.
   var sops = readTable_('SOPs')
-    .filter(function (s) { return s.status === 'Approved' && codes.indexOf(s.code) >= 0; })
-    .map(function (s) { return { code: s.code, title_en: s.title_en, title_te: s.title_te, version: s.version, effective_date: s.effective_date }; });
+    .filter(function (s) { return s.status === 'Approved' && String(s.archived).toUpperCase() !== 'TRUE'; })
+    .filter(function (s) { return s.code !== 'PRICE-001' || user.PricingOK; })
+    .map(function (s) { return { code: s.code, title_en: s.title_en, title_te: s.title_te, version: s.version, effective_date: s.effective_date, dept: s.department, status: s.reg_status || '' }; });
   return { ok: true, data: { role: role, checklist: checklist, sops: sops, helper_mode: role.helper_mode, covering: coveringTasksFor_(roleId) } };
 }
 
@@ -323,14 +331,19 @@ function coveringTasksFor_(roleId) {
 }
 
 function getSOP_(user, code) {
-  var s = readTable_('SOPs').filter(function (x) { return x.code === code && x.status === 'Approved'; })[0];
+  var s = readTable_('SOPs').filter(function (x) { return x.code === code && x.status === 'Approved' && String(x.archived).toUpperCase() !== 'TRUE'; })[0];
   if (!s) return { ok: false, error: 'SOP not found or not approved.' };
-  if (!user.AccessAll) {
-    var mine = readTable_('RoleSOPs').filter(function (x) { return String(x.role_id).toUpperCase() === user.RoleID; }).map(function (x) { return x.sop_code; });
-    if (mine.indexOf(code) < 0) { denial_(user, 'sop', 'get:' + code, 'not in role SOPs'); return { ok: false, error: 'This SOP is not assigned to your role.' }; }
-  }
-  return { ok: true, data: s };
+  // Pricing is Founder/Satish only (server-side, never trust the screen).
+  if (code === 'PRICE-001' && !user.PricingOK) { denial_(user, 'sop', 'get:' + code, 'pricing restricted'); return { ok: false, error: 'Pricing is restricted to the Founder and Satish.' }; }
+  // [Open] lines are Founder decisions — strip them for everyone else.
+  var body = String(s.body_en || '');
+  if (!user.AccessAll) body = body.split('\n').filter(function (l) { return l.indexOf('[Open]') < 0; }).join('\n');
+  return { ok: true, data: { code: s.code, title_en: s.title_en, title_te: s.title_te, version: s.version,
+    effective_date: s.effective_date, dept: s.department, status: s.reg_status || '', body_en: body, body_te: s.body_te || '' } };
 }
+
+/** Loose truthiness for sheet cells: true / "TRUE" / "Y" / "yes" / 1. */
+function truthy_(v) { var s = String(v).trim().toUpperCase(); return v === true || s === 'TRUE' || s === 'Y' || s === 'YES' || s === '1'; }
 
 function searchSOPs_(user, roleId, q) {
   roleId = String(roleId || user.RoleID).toUpperCase();

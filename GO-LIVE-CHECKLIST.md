@@ -1,100 +1,120 @@
-# PBG SOP Gita — Go-Live Checklist (target: 23 Nov 2026)
+# PBG SOP Gita — Go-Live Walkthrough (v1.2)
 
-Plain-language steps to take the handbook live. The **Store Helper role is
-already built and approved in English**, so a realistic launch is: **Store
-Helper live for Arjun (and Nagender) on 23 Nov**, with Telugu, photos/voice and
-the other roles added after. Nothing below needs a developer.
+Plain-language steps to take the v1.2 handbook **live** for the whole team.
+Nothing here needs a developer. The only steps **only you** can do are clicking
+Google's **Allow** / **Deploy** (Google requires the account owner for that).
 
-Legend:  ☐ = to do · (≈time) · ⭐ = must-have for 23 Nov · ➕ = can follow after
+## How it fits together (read this first)
+
+There are **two surfaces**, from one content source:
+
+1. **The phone app** — the web page at your GitHub Pages link. GitHub Pages
+   serves only the **`main`** branch. All the v1.2 work is on a separate branch
+   (**`v1.2-wip`**), so the live site has **not** changed while we built and
+   demoed. Going live = merging `v1.2-wip` → `main`.
+2. **The backend** — a Google Apps Script web app + the **PBG_Geeta** Google
+   Sheet. When the app is live it reads roles, checklists and SOP bodies **from
+   that sheet** and checks sign-in against your **PBG_Employee_Roster** sheet.
+
+**Why the demo looked complete but the sheet isn't yet:** the demo page carries
+the content inside it so you can preview without a backend. The live page asks
+the backend for it. So before we flip the site on, the **sheet must be loaded
+with the v1.2 content** — that's the `seedV12` step below, which I prepare and
+you run with one click.
+
+Legend:  ☐ = to do · 🧑 = only you can do · 🤖 = I do it · 🚀 = changes the live site
 
 ---
 
-## 1. Put the backend online  ⭐  (≈15 min, one time — only you can do this)
-Full click-by-click steps are in `README.md`.
+## Stage 0 — What's already done ✅
+- Full v1.2 built and demoed: brand sign-in, 26-SOP handbook, 9 WhatsApp
+  templates (EN/TE), 2027 holidays, 51 Store-Helper picture cards + print view,
+  roster sign-in with lockout, the 14-step Dispatch Checklist, "Couldn't do"
+  reasons, the Training page and the learning-agent guardrails.
+- All committed to branch **`v1.2-wip`**. The live `main` site is untouched.
+- Backend code (roster sign-in, new tabs) is written and ready to deploy.
 
-- ☐ Create a new Apps Script project at **script.google.com**, name it **PBG Geeta**.
-- ☐ Paste the 6 backend files from `backend/`: `Config.gs`, `Lib.gs`,
-  `Bootstrap.gs`, `Api.gs`, `Seed_v11.gs`, `Seed_StoreHelper.gs` (delete the
-  default `Code.gs`).
-- ☐ **Run → `setupGeeta`** once, approve the permission prompt. (Creates the
-  `PBG_Geeta` sheet + all tabs + the 7 roles. The sheet link is in **View → Logs**.)
-- ☐ **Run → `seedV11`** once. (Loads the training calendar, the 24-SOP register,
-  and the Store Helper's approved English content.)
-- ☐ **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access*
-  **Anyone** → **Deploy** → copy the **Web app URL** (ends in `/exec`).
+## Stage 1 — Prepare the sheet content 🤖 (I do this before we go live)
+So the live site shows exactly what the demo shows, I will:
+- ☐ Write **`seedV12`** — loads all 26 SOP bodies, the role responsibilities,
+  the desk-sheet checklists (with the picture-card links), the Cover rows, the
+  training rotation and the Versions row; sets every v1.2 SOP to **Approved**
+  and archives v1.1.
+- ☐ Wire the picture-card key into the live checklist so helper cards show the
+  drawings when reading from the sheet (not just in the demo).
+- ☐ Hand you an updated one-paste backend file.
 
-## 2. Set the secret values  ⭐  (Project Settings → Script Properties)
-- ☐ `GEETA_CORE_TOKEN` = a long random string (used only if you embed in PB1 Core).
-- ➕ `GEETA_CORE_API_URL` — leave unset unless login should check a different PB1
-  Core URL than the default.
-- ☐ `GEETA_GRACE_MINUTES` — the attendance grace value, **if you use one. Founder
-  only. It is never shown to staff anywhere** (that's enforced in the code).
-- ☐ Make sure `GEETA_ALLOW_DEV_LOGIN` is **not set / removed** before real staff
-  use (it's only for testing without a PIN).
+*(This is the one remaining build step. Say "prepare the seed" and I'll do it.)*
 
-## 3. Connect the phone app to the backend  ⭐
-- ☐ In `index.html`, set the one line `var API_URL = ""` to your
-  `/exec` URL from step 1. (Tell me the URL and I'll do this + commit for you.)
-- ☐ **Turn on GitHub Pages**: in this repo, **Settings → Pages → Source: Deploy
-  from a branch → Branch: `main` → Folder: `/ (root)` → Save**. The app will be at
-  `https://powerbridgeglobal.github.io/PBG-SOP-Gita/` (loads straight into the app).
+## Stage 2 — Put the backend live 🧑 (≈10 min, one time)
+Full click-by-click is in `DEPLOY-WALKTHROUGH.md`. In short:
+- ☐ Open your Apps Script project (or create one at **script.google.com**,
+  name it **PBG Geeta**).
+- ☐ Paste the latest **`backend/PBG-Geeta-ALL-IN-ONE.gs`** into `Code.gs`
+  (replace everything). **Save.**
+- ☐ **Run → `setupGeeta`** → approve the Google permission prompt (**Allow**).
+  Creates/updates all tabs, including the new **SignInLog** and **LoginLocks**.
+- ☐ **Run → `seedV12`** → loads the v1.2 content into the sheet.
+- ☐ **Deploy → Manage deployments → Edit (pencil) → New version → Deploy.**
+  (Re-using the same deployment keeps your existing `/exec` URL.)
 
-## 4. People & PINs  ⭐
-- ☐ Confirm **Arjun (PBG-EMP0007)** can log in with his existing PB1 Core PIN.
-- ☐ **Register Nagender and Srinivas Sarma in PB1 Core** (so they get an Employee
-  ID + PIN), then put their Employee IDs into the `PBG_Geeta` → **Roles** tab,
-  `emp_id` column (rows NAGENDER and FATHER). (Or tell me the IDs and I'll add
-  them to the seed.)
-- ☐ Tell each person their Employee ID + remind them it's the **same PIN as PB1
+## Stage 3 — Sign-in settings 🧑 (Project Settings → Script Properties)
+- ☐ **Roster:** the roster sheet ID is built in. If your PINs live in a
+  different sheet, set **`GEETA_ROSTER_SHEET_ID`** to that sheet's ID. Make sure
+  the script's Google account can open it.
+- ☐ Check the roster has a row **per person** with their **Employee ID** and
+  **PIN** (same PIN as PB1 Core), and columns named like *Employee ID*, *PIN*,
+  *Name* (*Active/Status* optional).
+- ☐ Remove **`GEETA_ALLOW_DEV_LOGIN`** if it's set (that's a no-PIN test switch).
+- ☐ To unlock a paused account later: in the editor run
+  **`unlockSignIn_('PBG-EMP0007')`** with that person's ID.
+
+## Stage 4 — People & PINs 🧑
+- ☐ Confirm all seven are in the roster with a PIN: Founder (PBG-EMP0001),
+  Satish (0008), Latha (0005), Radhika (0006), Arjun (0007),
+  **Nagender (0010)** and **Srinivas Sarma K (0009)**.
+- ☐ Tell each person their Employee ID and that the PIN is the **same as PB1
   Core** — nothing new to remember.
 
-## 5. Finish the Store Helper content  (English is already live)
-- ➕ **Telugu** for the 9 responsibilities + 13 daily cards → paste it to me, I load it.
-- ➕ **Real store photos** → paste links into `PBG_Geeta` → **Checklists** →
-  `image_url` (rows CHK-ARJUN-01…13).
-- ➕ **Telugu voice notes** (recorded by you/Satish) → links into the `audio_url`
-  column of the same rows.
+## Stage 5 — Flip the site on 🤖🚀 (I do this on your explicit go-ahead)
+- ☐ Confirm `index.html` has your `/exec` URL in `API_URL` (already set; I'll
+  double-check).
+- ☐ **Merge `v1.2-wip` → `main`** and push. GitHub Pages redeploys in a minute
+  or two. **This is the moment the live site changes.**
+- ☐ Confirm the new service worker refreshes the page (it's network-first, so
+  staff get the new version on next open — no stale cache).
 
-## 6. Other roles & SOP bodies  ➕ (not required for a Store-Helper launch)
-- ➕ Paste each role's v1.1 content (responsibilities + checklist) → I load it.
-- ➕ Paste each SOP's v1.1 body (EN/TE) → I load it and flip status to **Approved**
-  (Draft SOPs are never shown to staff).
+## Stage 6 — Go-live day checks 🧑 (open the real site on a phone)
+- ☐ App opens at the Pages link; **Add to Home Screen** works.
+- ☐ **Sign in** with a real Employee ID + Core PIN. Wrong PIN shows tries-left;
+  5 wrong pauses the account; `unlockSignIn_` frees it.
+- ☐ **Arjun** opens into Helper Mode → illustrated Today cards + **Picture
+  guides** (drawings load).
+- ☐ **Founder/Satish** see all SOPs; **Pricing** is hidden from everyone else;
+  **[Open]** notes hidden from staff.
+- ☐ **No attendance-grace value** appears anywhere.
+- ☐ **Dispatch checklist** opens; third-party **No** hides steps 9–13.
+- ☐ **"Read and understood"** records a row in the **Acknowledgements** tab.
+- ☐ **EN / తెలుగు** toggle switches everything and is remembered.
 
-## 7. Handbook inside PB1 Core  ➕ (standalone app is enough to launch)
-- ➕ Follow `core/README-core.md`: add the `handbook` permission rows +
-  one `<iframe>` in Core. Can be done the week after launch.
-
----
-
-## 8. Launch-day checks (run these on 23 Nov — pass/fail)
-Open the app on a real phone and confirm each:
-
-- ☐ **App opens** at the Pages link and installs (Add to Home Screen).
-- ☐ **Login works** with a real Employee ID + Core PIN.
-- ☐ **Wrong PIN is refused.**
-- ☐ **Arjun opens straight into Helper Mode** and sees the **13 tasks in order**
-  (opening → closing), big cards.
-- ☐ **Language toggle (EN / తె)** switches everything and is remembered; Telugu
-  handbook text shows **"Telugu coming soon"** (not blank).
-- ☐ **A helper cannot see another role** (a helper opening another role is refused).
-- ☐ **Founder / Satish can view all roles.**
-- ☐ **Pricing is not visible** to anyone except Founder / Satish.
-- ☐ **No attendance grace value** appears anywhere on screen, in search, or in any
-  link/response.
-- ☐ **"Read and understood"** records a sign-off (a row in the `Acknowledgements` tab).
-- ☐ **Covering-today**: add a row in the `Cover` tab → the covering person sees the
-  extra tasks.
-- ☐ **Offline**: the app shell still opens with no internet (content needs network).
+## Stage 7 — If anything looks wrong (rollback) 🤖
+- The live site can be put back to the previous version in under a minute
+  (revert the merge on `main`). Tell me and I'll do it immediately.
+- The backend can be rolled back too: **Deploy → Manage deployments →** pick the
+  earlier version.
 
 ---
 
-## Suggested 3-day run-up (today is 20 Nov)
-- **20–21 Nov:** Steps 1–4 (backend live, app connected, Pages on, PINs confirmed).
-  Send me the `/exec` URL so I wire it in and publish.
-- **22 Nov:** Add Store Helper Telugu + a few real photos if ready; dry-run the
-  launch-day checks with Arjun.
-- **23 Nov:** Run the launch-day checks (section 8); go live with the Store Helper.
+## Who does what
+- **Only you (Google Allow/Deploy, roster, PINs):** Stages 2, 3, 4.
+- **Me:** Stage 1 (seed + wiring), Stage 5 (merge to `main` on your go), Stage 7
+  (rollback), and loading any content/Telugu you paste.
 
-**What only you can do:** steps 1, 2, 4, and the Pages/branch choice in 3.
-**What I'll do for you:** set `API_URL`, add Nagender/Srinivas IDs to the seed,
-load any content you paste, wire the Core embed, and prepare the branch for Pages.
+## Still optional after go-live (not blockers)
+- **Telugu for SOP bodies** (templates already have Telugu; bodies show
+  "Telugu coming soon" until added).
+- **Telugu voice notes** for the picture cards (the 🔊 button is a placeholder).
+- **Exact wording** for the 8 "Couldn't do" reasons and a numbered Dispatch
+  Checklist, if you want to replace the drafts.
+- **Handbook inside PB1 Core** (the standalone app is enough to launch) —
+  see `core/README-core.md`.
