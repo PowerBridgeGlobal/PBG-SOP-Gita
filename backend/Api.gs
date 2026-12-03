@@ -39,6 +39,8 @@ function route_(action, p) {
     case 'ping':       return { ok: true, data: { app: 'PBG SOP Gita', time: new Date() } };
     case 'login':      return login_(p);
     case 'coreLogin':  return coreLogin_(p);
+    case 'submitFeedback': return submitFeedback_(requireUser_(p), p.code, p.rating, p.note);
+    case 'getEfficiency':  return getEfficiency_(requireUser_(p));
     case 'requestReset': return requestReset_(p);
     case 'listResets': return listResets_(requireUser_(p));
     case 'doReset':    return doReset_(requireUser_(p), p.emp_id, p.new_pin);
@@ -347,6 +349,48 @@ function getSOP_(user, code) {
 
 /** Loose truthiness for sheet cells: true / "TRUE" / "Y" / "yes" / 1. */
 function truthy_(v) { var s = String(v).trim().toUpperCase(); return v === true || s === 'TRUE' || s === 'Y' || s === 'YES' || s === '1'; }
+
+/* ---------------- SOP feedback + efficiency (living handbook) ----------------
+ * Any signed-in person can say whether an SOP is Easy / Hard / Impractical (+ a
+ * note). It is saved to the Feedback tab and NEVER changes an SOP — only the
+ * Founder/Satish see the aggregate and decide. getEfficiency scores each SOP so
+ * the painful ones surface. This is Phase-2 capture; proposals stay disabled.
+ */
+function submitFeedback_(user, code, rating, note) {
+  code = String(code || '');
+  rating = String(rating || '').toLowerCase();
+  if (['easy', 'hard', 'impractical'].indexOf(rating) < 0) return { ok: false, error: 'Please pick easy, hard or impractical.' };
+  var sop = readTable_('SOPs').filter(function (s) { return s.code === code && s.status === 'Approved'; })[0];
+  if (!sop) return { ok: false, error: 'SOP not found.' };
+  var id = 'FB' + Date.now();
+  appendRow_('Feedback', { FeedbackID: id, sop_code: code, checklist_item: '', type: rating, text: note || '',
+    audio_url: '', photo_url: '', submitted_by: user.EmpID, show_name: '', created_at: new Date(),
+    status: 'new', founder_note: '', linked_proposal_id: '' }, user);
+  return { ok: true, data: { FeedbackID: id } };
+}
+
+function getEfficiency_(user) {
+  if (!user.AccessAll) { denial_(user, 'efficiency', 'get', 'not an admin'); return { ok: false, error: 'Only the Founder or Satish can see SOP efficiency.' }; }
+  var agg = {};
+  readTable_('Feedback').forEach(function (x) {
+    var c = String(x.sop_code || ''); if (!c) return;
+    if (!agg[c]) agg[c] = { easy: 0, hard: 0, impractical: 0, notes: [] };
+    var t = String(x.type || '').toLowerCase();
+    if (agg[c][t] !== undefined) agg[c][t]++;
+    if (x.text) agg[c].notes.push(String(x.text));
+  });
+  var W = { easy: 1, hard: 0.4, impractical: 0 };
+  var out = readTable_('SOPs')
+    .filter(function (s) { return s.status === 'Approved' && String(s.archived).toUpperCase() !== 'TRUE'; })
+    .map(function (s) {
+      var a = agg[s.code] || { easy: 0, hard: 0, impractical: 0, notes: [] };
+      var n = a.easy + a.hard + a.impractical;
+      var score = n ? Math.round((a.easy * W.easy + a.hard * W.hard + a.impractical * W.impractical) / n * 100) : null;
+      return { code: s.code, title_en: s.title_en, dept: s.department, easy: a.easy, hard: a.hard, impractical: a.impractical, n: n, score: score, notes: a.notes.slice(-3) };
+    });
+  out.sort(function (a, b) { if (a.n === 0 && b.n === 0) return 0; if (a.n === 0) return 1; if (b.n === 0) return -1; return a.score - b.score; });
+  return { ok: true, data: out };
+}
 
 /* ---------------- Forgot PIN: admin-approved reset ----------------
  * Anyone can REQUEST a reset from the sign-in screen (it only logs a request —

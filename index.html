@@ -99,6 +99,22 @@
   .okbox .t{font-weight:700;color:#1f7a46;font-size:14px;}
   .okbox .b{color:var(--muted);font-size:13px;}
   .flink{color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer;}
+  /* SOP feedback */
+  .fbseg{display:flex;gap:8px;}
+  .fbtn{flex:1;padding:12px 6px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;}
+  .fbtn.easy.on{background:#e8f5ee;border-color:#1f7a46;color:#1f7a46;}
+  .fbtn.hard.on{background:var(--gold-soft);border-color:var(--gold);color:#6a5200;}
+  .fbtn.imp.on{background:#fdeaea;border-color:#b23b32;color:#b23b32;}
+  .fbnote{width:100%;margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;font-size:14px;min-height:46px;resize:vertical;box-sizing:border-box;}
+  /* efficiency meter */
+  .effrow{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+  .efftop{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .efftop .t{font-weight:700;font-size:15px;}
+  .score{font-weight:800;font-size:18px;min-width:40px;text-align:center;border-radius:8px;padding:2px 6px;}
+  .score.g{background:#e8f5ee;color:#1f7a46;} .score.a{background:var(--gold-soft);color:#6a5200;} .score.r{background:#fdeaea;color:#b23b32;}
+  .effbar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:8px 0 7px;}
+  .effbar span{display:block;height:100%;} .effbar .g{background:#1f7a46;} .effbar .a{background:var(--gold);} .effbar .r{background:#b23b32;}
+  .effcts{font-size:13px;color:var(--ink);} .effnotes{margin-top:7px;font-size:12.5px;color:var(--muted);font-style:italic;line-height:1.5;}
   .btn-signin{width:100%;height:52px;border:0;border-radius:8px;background:var(--pbg-navy);color:#fff;font-family:'Montserrat',sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;}
   .btn-signin:disabled{opacity:.5;cursor:not-allowed;}
   .btn-signin svg{width:18px;height:18px;stroke:var(--pbg-gold);fill:none;stroke-width:2.5;}
@@ -552,6 +568,17 @@ function empToRoleDemo(emp){
    5-try lockout) so the flow can be seen without the real sheet. The real app
    checks the PB1 Core PIN from PBG_Employee_Roster; here every ID uses 1234. */
 var DEMO_PIN='1234', DEMO_MAX_TRIES=5, demoFails={}, demoResets=[], demoPins={};
+/* a little sample feedback so the demo efficiency meter isn't empty */
+var demoFeedback=[
+  {sop_code:'STOCK-005',type:'hard',text:'Counting twice takes long at rush time'},
+  {sop_code:'STOCK-005',type:'hard',text:''},
+  {sop_code:'STOCK-005',type:'impractical',text:'Hard to get Satish OK quickly in evenings'},
+  {sop_code:'STOCK-005',type:'easy',text:''},
+  {sop_code:'STO-001',type:'easy',text:''},
+  {sop_code:'STO-001',type:'easy',text:''},
+  {sop_code:'PAY-001',type:'hard',text:'Customers not picking up on call days'},
+  {sop_code:'PAY-001',type:'easy',text:''}
+];
 /* ====== FULL v1.2 SOP CONTENT (26 SOPs, verbatim) — demo seed ====== */
 var SOP_REG = [
  {dept:"Store Operations",      code:"STO-001",  title_en:"Store Opening",                         status:"Live"},
@@ -914,6 +941,19 @@ function demoApi(action, p){
       else if(action==='getSOP'){ var reg=sopReg(p.code)||{}; res({ok:true,data:{code:p.code,title_en:reg.title_en||p.code,title_te:"",version:"1.2",effective_date:"2026-12-05",dept:reg.dept||"",status:reg.status||"",body_en:SOP_BODY[p.code]||"[Content not loaded]",body_te:""}}); }
       else if(action==='getTraining') res({ok:true,data:[{month:"2026-12",sop_topics:"[SAMPLE] Opening / Closing / Vehicle",technical_topic:"Wires",questions_en:"",questions_te:""}]});
       else if(action==='acknowledge') res({ok:true,data:{AckID:'DEMO'}});
+      else if(action==='submitFeedback'){
+        demoFeedback.push({sop_code:p.code,type:String(p.rating||'').toLowerCase(),text:p.note||''});
+        res({ok:true,data:{FeedbackID:'FB-DEMO'}});
+      }
+      else if(action==='getEfficiency'){
+        var agg={}; demoFeedback.forEach(function(x){ var c=x.sop_code; if(!c)return; if(!agg[c])agg[c]={easy:0,hard:0,impractical:0,notes:[]}; if(agg[c][x.type]!==undefined)agg[c][x.type]++; if(x.text)agg[c].notes.push(x.text); });
+        var W={easy:1,hard:0.4,impractical:0};
+        var out=SOP_REG.map(function(s){ var a=agg[s.code]||{easy:0,hard:0,impractical:0,notes:[]}; var n=a.easy+a.hard+a.impractical;
+          var sc=n?Math.round((a.easy*W.easy+a.hard*W.hard+a.impractical*W.impractical)/n*100):null;
+          return {code:s.code,title_en:s.title_en,dept:s.dept,easy:a.easy,hard:a.hard,impractical:a.impractical,n:n,score:sc,notes:a.notes.slice(-3)}; });
+        out.sort(function(a,b){ if(a.n===0&&b.n===0)return 0; if(a.n===0)return 1; if(b.n===0)return -1; return a.score-b.score; });
+        res({ok:true,data:out});
+      }
       else if(action==='requestReset'){
         var re=String(p.emp_id||'').toUpperCase(), rid=empToRoleDemo(re);
         if(rid && !demoResets.some(function(x){return x.emp_id===re;}))
@@ -983,6 +1023,7 @@ function render(){
   if(state.view && state.view.name==='dispatch'){ renderDispatch(); return; }
   if(state.view && state.view.name==='training'){ renderTraining(); return; }
   if(state.view && state.view.name==='resets'){ renderResets(); return; }
+  if(state.view && state.view.name==='efficiency'){ renderEfficiency(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -1128,6 +1169,7 @@ function renderHome(){
     '<div id="covwrap"></div>'+
     '<div class="card"><h3>'+t('mysops')+'</h3>'+
       '<div class="searchbar"><input id="sopSearch" placeholder="'+t('search')+'"></div><div id="sops"></div></div>'+
+    (state.session.accessAll?'<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openEfficiency()">📊 '+(state.lang==='te'?'SOP సామర్థ్య మీటర్':'SOP efficiency')+'</button>':'')+
     (state.session.accessAll?'<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openResets()">🔑 '+(state.lang==='te'?'PIN రీసెట్ అభ్యర్థనలు':'PIN reset requests')+'</button>':'')+
     (state.session.accessAll?picGuidesHtml(true):'')+
     (state.session.accessAll?learningGuardHtml():'')+
@@ -1243,10 +1285,75 @@ function renderSOP(code){
       '<div class="sop-meta"><span class="pill">'+esc(s.code)+'</span>'+
       statusPill+
       '<span class="pill">'+t('effective')+' '+esc(s.effective_date)+'</span></div>'+
-      '<div class="body-text '+(te?'te':'')+'">'+esc(body)+'</div></div>';
+      '<div class="body-text '+(te?'te':'')+'">'+esc(body)+'</div></div>'+
+      feedbackHtml(s.code);
   });
 }
 function closeSOP(){ state.view=null; render(); }
+
+/* --- SOP feedback control (Delivery #2) — "Was this doable?" --------------- */
+function feedbackHtml(code){
+  var te=state.lang==='te';
+  return '<div class="card" id="fbcard">'+
+    '<h3>'+(te?'ఈ SOP ఆచరణలో ఎలా ఉంది?':'Was this doable in practice?')+'</h3>'+
+    '<div class="muted" style="margin:-4px 0 10px">'+(te?'మీ అభిప్రాయం ఫౌండర్‌కు వెళ్తుంది. SOP మారదు — ఫౌండర్ నిర్ణయిస్తారు.':'Your feedback goes to the Founder. Nothing changes the SOP — the Founder decides.')+'</div>'+
+    '<div class="fbseg">'+
+      '<button class="fbtn easy" onclick="pickFb(\''+esc(code)+'\',\'easy\')">👍 '+(te?'తేలిక':'Easy')+'</button>'+
+      '<button class="fbtn hard" onclick="pickFb(\''+esc(code)+'\',\'hard\')">😓 '+(te?'కష్టం':'Hard')+'</button>'+
+      '<button class="fbtn imp" onclick="pickFb(\''+esc(code)+'\',\'impractical\')">✋ '+(te?'ఆచరణ కష్టం':'Impractical')+'</button>'+
+    '</div>'+
+    '<textarea id="fbnote" class="fbnote" placeholder="'+(te?'ఏదైనా చెప్పాలంటే (ఐచ్ఛికం)':'Anything to add? (optional)')+'"></textarea>'+
+    '<div id="fbmsg"></div>'+
+  '</div>';
+}
+function pickFb(code, rating){
+  var seg=document.querySelectorAll('#fbcard .fbtn');
+  for(var i=0;i<seg.length;i++) seg[i].classList.remove('on');
+  var map={easy:'.easy',hard:'.hard',impractical:'.imp'};
+  var btn=document.querySelector('#fbcard '+map[rating]); if(btn)btn.classList.add('on');
+  state._fbpick={code:code,rating:rating};
+  var te=state.lang==='te', msg=document.getElementById('fbmsg');
+  msg.innerHTML='<button class="btn" style="width:100%;margin-top:10px" onclick="sendFb()">'+(te?'పంపండి':'Send to the Founder')+'</button>';
+}
+function sendFb(){
+  var p=state._fbpick; if(!p)return;
+  var te=state.lang==='te', note=(document.getElementById('fbnote')||{}).value||'';
+  api('submitFeedback',{code:p.code,rating:p.rating,note:note,token:tok()}).then(function(d){
+    var msg=document.getElementById('fbmsg');
+    if(!d.ok){ msg.innerHTML='<div class="pending" style="margin-top:8px">'+esc(d.error||'')+'</div>'; return; }
+    msg.innerHTML='<div class="okbox" style="margin-top:10px">'+ICN.check+'<div><div class="t">'+(te?'ధన్యవాదాలు':'Thank you')+'</div><div class="b">'+(te?'మీ అభిప్రాయం ఫౌండర్‌కు చేరింది.':'The Founder will see your feedback.')+'</div></div></div>';
+    var seg=document.querySelectorAll('#fbcard .fbtn'); for(var i=0;i<seg.length;i++) seg[i].disabled=true;
+    var ta=document.getElementById('fbnote'); if(ta)ta.disabled=true;
+    state._fbpick=null;
+  });
+}
+
+/* --- SOP efficiency meter (Delivery #3) — Founder / Satish only ------------ */
+function openEfficiency(){ state.view={name:'efficiency'}; render(); }
+function renderEfficiency(){
+  var te=state.lang==='te';
+  M.innerHTML='<button class="btn ghost" style="margin-bottom:12px" onclick="state.view=null;render()">‹ '+t('back')+'</button>'+
+    '<div class="card"><h2>📊 '+(te?'SOP సామర్థ్య మీటర్':'SOP efficiency')+'</h2>'+
+    '<div class="muted" style="margin:-4px 0 6px">'+(te?'సిబ్బంది అభిప్రాయం నుండి. ఎక్కువ మంది గుర్తిస్తే మరింత ఖచ్చితం అవుతుంది.':'From staff feedback. It sharpens as more people mark SOPs. (Couldn\'t-do trends come next.)')+'</div>'+
+    '<div id="efflist"><div class="muted">'+t('loading')+'</div></div></div>';
+  api('getEfficiency',{token:tok()}).then(function(d){
+    var el=document.getElementById('efflist'); if(!el)return;
+    if(!d.ok){ el.innerHTML='<div class="pending">'+esc(d.error||'')+'</div>'; return; }
+    var rows=(d.data||[]).filter(function(r){return r.n>0;});
+    var none=(d.data||[]).filter(function(r){return r.n===0;}).length;
+    if(!rows.length){ el.innerHTML='<div class="pending">'+(te?'ఇంకా అభిప్రాయం రాలేదు. సిబ్బంది SOP తెరిచి "ఈ SOP ఎలా ఉంది?" నొక్కితే ఇక్కడ కనిపిస్తుంది.':'No feedback yet. When staff open an SOP and tap "Was this doable?", it shows here.')+'</div>'; return; }
+    el.innerHTML=rows.map(function(r){
+      var band=r.score>=75?'g':(r.score>=45?'a':'r');
+      var notes=r.notes&&r.notes.length?'<div class="effnotes">'+r.notes.map(function(n){return '“'+esc(n)+'”';}).join('<br>')+'</div>':'';
+      return '<div class="effrow">'+
+        '<div class="efftop"><div class="t">'+esc(r.title_en)+' <span class="muted" style="font-weight:500">· '+esc(r.code)+'</span></div><div class="score '+band+'">'+r.score+'</div></div>'+
+        '<div class="effbar"><span class="'+band+'" style="width:'+r.score+'%"></span></div>'+
+        '<div class="effcts">👍 '+r.easy+' · 😓 '+r.hard+' · ✋ '+r.impractical+' <span class="muted">('+r.n+' '+(te?'అభిప్రాయాలు':'responses')+')</span></div>'+
+        notes+
+      '</div>';
+    }).join('')+(none?'<div class="muted" style="font-size:12.5px;margin-top:10px">'+none+' '+(te?'SOPలకు ఇంకా అభిప్రాయం లేదు.':'SOPs have no feedback yet.')+'</div>':'');
+  });
+}
 
 /* --- Helper Mode (Stage D): picture-first cards + Telugu voice ------------- */
 function renderHelperHome(){
