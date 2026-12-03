@@ -39,6 +39,9 @@ function route_(action, p) {
     case 'ping':       return { ok: true, data: { app: 'PBG SOP Gita', time: new Date() } };
     case 'login':      return login_(p);
     case 'coreLogin':  return coreLogin_(p);
+    case 'requestReset': return requestReset_(p);
+    case 'listResets': return listResets_(requireUser_(p));
+    case 'doReset':    return doReset_(requireUser_(p), p.emp_id, p.new_pin);
     case 'acknowledge':return acknowledge_(requireUser_(p), p.version, p.sop_codes, p.method);
     case 'devLogin':   return devLogin_(p);
     case 'listRoles':  return listRoles_(requireUser_(p));
@@ -344,6 +347,86 @@ function getSOP_(user, code) {
 
 /** Loose truthiness for sheet cells: true / "TRUE" / "Y" / "yes" / 1. */
 function truthy_(v) { var s = String(v).trim().toUpperCase(); return v === true || s === 'TRUE' || s === 'Y' || s === 'YES' || s === '1'; }
+
+/* ---------------- Forgot PIN: admin-approved reset ----------------
+ * Anyone can REQUEST a reset from the sign-in screen (it only logs a request —
+ * no PIN changes). Only Founder / Satish (AccessAll) can actually SET the new
+ * PIN. The new PIN is written to the PBG_Employee_Roster (the Employee master),
+ * which is the same sheet PB1 Core reads its PINs from, so both update at once.
+ */
+
+/** Sign-in-screen request. Unauthenticated, but only logs an intent. */
+function requestReset_(p) {
+  var empId = String(p.emp_id || p.employeeId || '').trim().toUpperCase();
+  var msg = { ok: true, data: { message: 'If this Employee ID is set up, Satish or the Founder has been asked to reset the PIN.' } };
+  if (!empId) return msg;
+  var role = readTable_('Roles').filter(function (r) { return String(r.emp_id).trim().toUpperCase() === empId; })[0];
+  if (!role) { signInLog_(empId, 'reset_req', 'unknown id'); return msg; } // same reply, don't leak which IDs exist
+  // Reuse an existing open request instead of piling up duplicates.
+  var open = readTable_('PinResets').filter(function (x) { return String(x.EmpID).toUpperCase() === empId && String(x.Status) === 'requested'; })[0];
+  if (!open) {
+    appendRow_('PinResets', { ResetID: 'RST' + Date.now(), EmpID: empId, RequestedAt: new Date(),
+      Status: 'requested', HandledBy: '', HandledAt: '', Note: '' }, { EmpID: empId, RoleID: '' });
+  }
+  signInLog_(empId, 'reset_req', 'reset requested');
+  return msg;
+}
+
+/** Admin list of pending reset requests (Founder / Satish only). */
+function listResets_(user) {
+  if (!user.AccessAll) { denial_(user, 'reset', 'list', 'not an admin'); return { ok: false, error: 'Only the Founder or Satish can see PIN reset requests.' }; }
+  var nameOf = {};
+  readTable_('Roles').forEach(function (r) { nameOf[String(r.emp_id).toUpperCase()] = r.person; });
+  var rows = readTable_('PinResets')
+    .filter(function (x) { return String(x.Status) === 'requested'; })
+    .map(function (x) { return { ResetID: x.ResetID, emp_id: x.EmpID, person: nameOf[String(x.EmpID).toUpperCase()] || '', requested_at: x.RequestedAt }; });
+  return { ok: true, data: rows };
+}
+
+/** Admin sets a new PIN (Founder / Satish only). Writes to the roster + unlocks. */
+function doReset_(user, empId, newPin) {
+  if (!user.AccessAll) { denial_(user, 'reset', 'do', 'not an admin'); return { ok: false, error: 'Only the Founder or Satish can reset a PIN.' }; }
+  empId = String(empId || '').trim().toUpperCase();
+  newPin = String(newPin || '').trim();
+  if (!empId) return { ok: false, error: 'Employee ID is required.' };
+  if (!/^\d{4,6}$/.test(newPin)) return { ok: false, error: 'The new PIN must be 4 to 6 digits.' };
+  var w = rosterSetPin_(empId, newPin);
+  if (!w.ok) return { ok: false, error: w.error || 'Could not update the roster.' };
+  clearFails_(empId);                                   // free any lockout
+  // mark the open request done
+  updateFirst_('PinResets', 'EmpID', empId, { Status: 'done', HandledBy: user.Name || user.EmpID, HandledAt: new Date() }, user);
+  audit_(user, 'PinReset', 'reset', empId, '', { by: user.EmpID });
+  signInLog_(empId, 'reset_done', 'by ' + (user.EmpID || ''));
+  return { ok: true, data: { message: 'PIN updated for ' + empId + '. It is the same in PB1 Core.' } };
+}
+
+/** Write a new PIN into the roster sheet (kept as text so leading zeros stay). */
+function rosterSetPin_(empId, newPin) {
+  try {
+    var id = PropertiesService.getScriptProperties().getProperty(GEETA.PROP_ROSTER_SHEET_ID) || DEFAULT_ROSTER_SHEET_ID;
+    var ss = SpreadsheetApp.openById(id);
+    var sh = ROSTER_TAB ? ss.getSheetByName(ROSTER_TAB) : ss.getSheets()[0];
+    if (!sh) return { ok: false, error: 'roster tab not found' };
+    var vals = sh.getDataRange().getValues();
+    var H = vals[0].map(function (h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    function col(cands) { for (var i = 0; i < H.length; i++) for (var j = 0; j < cands.length; j++) if (H[i] === cands[j] || H[i].indexOf(cands[j]) >= 0) return i; return -1; }
+    var ce = col(['empid', 'employeeid', 'employeeno', 'employeenumber', 'emp', 'empno']);
+    var cp = col(['pin', 'pincode', 'passcode', 'password']);
+    if (ce < 0 || cp < 0) return { ok: false, error: 'roster is missing an Employee ID or PIN column' };
+    var lock = LockService.getScriptLock();
+    try {
+      lock.waitLock(15000);
+      for (var r = 1; r < vals.length; r++) {
+        if (String(vals[r][ce]).trim().toUpperCase() === empId) {
+          var cell = sh.getRange(r + 1, cp + 1);
+          cell.setNumberFormat('@').setValue(newPin);     // '@' = plain text
+          return { ok: true };
+        }
+      }
+      return { ok: false, error: 'Employee ID not found in the roster.' };
+    } finally { try { lock.releaseLock(); } catch (e) {} }
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
 
 function searchSOPs_(user, roleId, q) {
   roleId = String(roleId || user.RoleID).toUpperCase();

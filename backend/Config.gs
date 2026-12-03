@@ -79,7 +79,8 @@ var SCHEMA = {
   AuditLog:        ['Timestamp','User','Role','Device','Entity','Action','RecordID','PreviousValue','NewValue'],
   AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason'],
   SignInLog:       ['Timestamp','EmpID','Result','Reason','Device'],
-  LoginLocks:      ['EmpID','Fails','LockedUntil','LastFailAt','UpdatedAt']
+  LoginLocks:      ['EmpID','Fails','LockedUntil','LastFailAt','UpdatedAt'],
+  PinResets:       ['ResetID','EmpID','RequestedAt','Status','HandledBy','HandledAt','Note']
 };
 
 /**

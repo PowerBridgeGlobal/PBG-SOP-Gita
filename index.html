@@ -94,6 +94,11 @@
   .errbox svg{width:20px;height:20px;stroke:var(--danger);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;}
   .errbox .t{font-weight:700;color:var(--danger);font-size:14px;}
   .errbox .b{color:var(--muted);font-size:13px;}
+  .okbox{display:flex;gap:10px;background:#e8f5ee;border:1px solid #9ed3b4;border-radius:8px;padding:12px;}
+  .okbox svg{width:20px;height:20px;stroke:#1f7a46;fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;}
+  .okbox .t{font-weight:700;color:#1f7a46;font-size:14px;}
+  .okbox .b{color:var(--muted);font-size:13px;}
+  .flink{color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer;}
   .btn-signin{width:100%;height:52px;border:0;border-radius:8px;background:var(--pbg-navy);color:#fff;font-family:'Montserrat',sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;}
   .btn-signin:disabled{opacity:.5;cursor:not-allowed;}
   .btn-signin svg{width:18px;height:18px;stroke:var(--pbg-gold);fill:none;stroke-width:2.5;}
@@ -546,7 +551,7 @@ function empToRoleDemo(emp){
 /* Demo roster sign-in: mirrors the live backend behaviour (roster PIN check,
    5-try lockout) so the flow can be seen without the real sheet. The real app
    checks the PB1 Core PIN from PBG_Employee_Roster; here every ID uses 1234. */
-var DEMO_PIN='1234', DEMO_MAX_TRIES=5, demoFails={};
+var DEMO_PIN='1234', DEMO_MAX_TRIES=5, demoFails={}, demoResets=[], demoPins={};
 /* ====== FULL v1.2 SOP CONTENT (26 SOPs, verbatim) — demo seed ====== */
 var SOP_REG = [
  {dept:"Store Operations",      code:"STO-001",  title_en:"Store Opening",                         status:"Live"},
@@ -909,12 +914,27 @@ function demoApi(action, p){
       else if(action==='getSOP'){ var reg=sopReg(p.code)||{}; res({ok:true,data:{code:p.code,title_en:reg.title_en||p.code,title_te:"",version:"1.2",effective_date:"2026-12-05",dept:reg.dept||"",status:reg.status||"",body_en:SOP_BODY[p.code]||"[Content not loaded]",body_te:""}}); }
       else if(action==='getTraining') res({ok:true,data:[{month:"2026-12",sop_topics:"[SAMPLE] Opening / Closing / Vehicle",technical_topic:"Wires",questions_en:"",questions_te:""}]});
       else if(action==='acknowledge') res({ok:true,data:{AckID:'DEMO'}});
+      else if(action==='requestReset'){
+        var re=String(p.emp_id||'').toUpperCase(), rid=empToRoleDemo(re);
+        if(rid && !demoResets.some(function(x){return x.emp_id===re;}))
+          demoResets.push({ResetID:'RST'+Date.now(),emp_id:re,person:(DEMO_ROLES[rid]||{}).person||re,requested_at:new Date().toISOString()});
+        res({ok:true,data:{message:'If this Employee ID is set up, Satish or the Founder has been asked to reset the PIN.'}});
+      }
+      else if(action==='listResets') res({ok:true,data:demoResets.slice()});
+      else if(action==='doReset'){
+        var de=String(p.emp_id||'').toUpperCase(), npin=String(p.new_pin||'').trim();
+        if(!/^\d{4,6}$/.test(npin)){ res({ok:false,error:'The new PIN must be 4 to 6 digits.'}); return; }
+        demoPins[de]=npin; demoFails[de]=0;
+        demoResets=demoResets.filter(function(x){return x.emp_id!==de;});
+        res({ok:true,data:{message:'PIN updated for '+de+'. It is the same in PB1 Core.'}});
+      }
       else if(action==='login'){
         var emp=String(p.emp_id||'').toUpperCase(), pin=String(p.pin||'').trim();
         var rid=empToRoleDemo(emp);
         if(!rid){ res({ok:false,code:'no_id'}); return; }
         if((demoFails[emp]||0)>=DEMO_MAX_TRIES){ res({ok:false,code:'locked'}); return; }
-        if(pin!==DEMO_PIN){
+        var correct=demoPins[emp]||DEMO_PIN;
+        if(pin!==correct){
           demoFails[emp]=(demoFails[emp]||0)+1;
           if(demoFails[emp]>=DEMO_MAX_TRIES){ res({ok:false,code:'locked'}); return; }
           res({ok:false,code:'pin',triesLeft:DEMO_MAX_TRIES-demoFails[emp]}); return;
@@ -962,6 +982,7 @@ function render(){
   if(state.view && state.view.name==='pic'){ renderPic(); return; }
   if(state.view && state.view.name==='dispatch'){ renderDispatch(); return; }
   if(state.view && state.view.name==='training'){ renderTraining(); return; }
+  if(state.view && state.view.name==='resets'){ renderResets(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -1009,24 +1030,49 @@ function renderLogin(){
       '<div class="tag">BRIDGING POWER, BEYOND BORDERS</div>'+
     '</section>'+
     '<section class="formp">'+
-      '<form class="formcard'+(te?' te':'')+'" id="loginForm" novalidate>'+
-        '<div class="hrow"><div><h2>'+esc(t('welcome'))+'</h2><p class="sub">'+esc(t('subtitle'))+'</p></div>'+langPillHtml()+'</div>'+
-        '<div class="lfield"><label for="empid">'+esc(t('empIdLabel'))+'</label>'+
-          '<div class="inbox" id="idbox"><span class="ic">'+ICN.idcard+'</span>'+
-          '<input id="empid" class="id" type="text" autocomplete="username" autocapitalize="characters" placeholder="PBG-EMP0001"></div></div>'+
-        '<div class="lfield"><label for="pin">'+esc(t('pinLabel'))+'</label>'+
-          '<div class="inbox" id="pinbox"><span class="ic">'+ICN.lock+'</span>'+
-          '<input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="'+esc(t('pinPlaceholder'))+'">'+
-          '<button type="button" class="eye" id="eye" aria-label="Show PIN">'+ICN.eye+'</button></div></div>'+
-        '<div id="errbox"></div>'+
-        '<button class="btn-signin" id="loginBtn" type="submit" disabled>'+esc(t('signInBtn'))+ICN.arrow+'</button>'+
-        '<p class="help">'+esc(t('forgot'))+'</p>'+
-        (DEMO?'<div class="demohint"><b>Demo sign-in:</b> ID <b>PBG-EMP0007</b> (Arjun) or <b>PBG-EMP0001</b> (Founder) · PIN <b>1234</b>.<br>Type a wrong PIN 5 times to see the lockout. (Live app uses each person\'s real PB1 Core PIN.)</div>':'')+
-      '</form>'+
+      (state.resetMode
+        ? // --- reset-request panel ---
+          '<div class="formcard'+(te?' te':'')+'">'+
+            '<div class="hrow"><div><h2>'+(te?'PIN రీసెట్':'Reset your PIN')+'</h2><p class="sub">'+(te?'సతీష్ లేదా ఫౌండర్ కొత్త PIN సెట్ చేస్తారు.':'Satish or the Founder will set a new PIN for you.')+'</p></div>'+langPillHtml()+'</div>'+
+            '<div class="lfield"><label for="remp">'+esc(t('empIdLabel'))+'</label>'+
+              '<div class="inbox"><span class="ic">'+ICN.idcard+'</span>'+
+              '<input id="remp" type="text" autocapitalize="characters" placeholder="PBG-EMP0001"></div></div>'+
+            '<div id="resetmsg"></div>'+
+            '<button class="btn-signin" id="reqBtn" type="button" onclick="doResetRequest()">'+(te?'రీసెట్ కోరండి':'Request reset')+ICN.arrow+'</button>'+
+            '<p class="help"><a href="#" class="flink" onclick="exitReset();return false;">‹ '+(te?'సైన్ ఇన్‌కి తిరిగి':'Back to sign in')+'</a></p>'+
+          '</div>'
+        : // --- sign-in form ---
+          '<form class="formcard'+(te?' te':'')+'" id="loginForm" novalidate>'+
+            '<div class="hrow"><div><h2>'+esc(t('welcome'))+'</h2><p class="sub">'+esc(t('subtitle'))+'</p></div>'+langPillHtml()+'</div>'+
+            '<div class="lfield"><label for="empid">'+esc(t('empIdLabel'))+'</label>'+
+              '<div class="inbox" id="idbox"><span class="ic">'+ICN.idcard+'</span>'+
+              '<input id="empid" class="id" type="text" autocomplete="username" autocapitalize="characters" placeholder="PBG-EMP0001"></div></div>'+
+            '<div class="lfield"><label for="pin">'+esc(t('pinLabel'))+'</label>'+
+              '<div class="inbox" id="pinbox"><span class="ic">'+ICN.lock+'</span>'+
+              '<input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="'+esc(t('pinPlaceholder'))+'">'+
+              '<button type="button" class="eye" id="eye" aria-label="Show PIN">'+ICN.eye+'</button></div></div>'+
+            '<div id="errbox"></div>'+
+            '<button class="btn-signin" id="loginBtn" type="submit" disabled>'+esc(t('signInBtn'))+ICN.arrow+'</button>'+
+            '<p class="help"><a href="#" class="flink" onclick="enterReset();return false;">'+(te?'PIN మర్చిపోయారా? రీసెట్ కోరండి':'Forgot your PIN? Request a reset')+'</a></p>'+
+            (DEMO?'<div class="demohint"><b>Demo sign-in:</b> ID <b>PBG-EMP0007</b> (Arjun) or <b>PBG-EMP0001</b> (Founder) · PIN <b>1234</b>.<br>Type a wrong PIN 5 times to see the lockout, then use Forgot-PIN. (Live app uses each person\'s real PB1 Core PIN.)</div>':'')+
+          '</form>')+
       '<p class="vfoot">PowerBridge Global · SOP Gita v1.2 · effective 5 Dec 2026</p>'+
     '</section>'+
   '</div>';
-  bindLogin();
+  if(!state.resetMode) bindLogin();
+}
+function enterReset(){ state.resetMode=true; renderLogin(); }
+function exitReset(){ state.resetMode=false; renderLogin(); }
+function doResetRequest(){
+  var el=document.getElementById('remp'); var emp=(el.value||'').trim().toUpperCase();
+  var te=state.lang==='te';
+  if(!emp){ el.focus(); return; }
+  var btn=document.getElementById('reqBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span>'+esc(t('signingIn'));
+  api('requestReset',{emp_id:emp}).then(function(d){
+    var m=document.getElementById('resetmsg');
+    m.innerHTML='<div class="okbox" role="status">'+ICN.check+'<div><div class="t">'+(te?'అభ్యర్థన పంపబడింది':'Request sent')+'</div><div class="b">'+esc((d&&d.data&&d.data.message)|| (te?'సతీష్ లేదా ఫౌండర్ కొత్త PIN సెట్ చేస్తారు.':'Satish or the Founder will set your new PIN.'))+'</div></div></div>';
+    btn.style.display='none';
+  }).catch(function(){ var m=document.getElementById('resetmsg'); m.innerHTML='<div class="errbox">'+ICN.alert+'<div><div class="t">'+esc(t('errNetworkTitle'))+'</div></div></div>'; btn.disabled=false; btn.innerHTML=(te?'రీసెట్ కోరండి':'Request reset')+ICN.arrow; });
 }
 function bindLogin(){
   var id=document.getElementById('empid'), pin=document.getElementById('pin'),
@@ -1082,6 +1128,7 @@ function renderHome(){
     '<div id="covwrap"></div>'+
     '<div class="card"><h3>'+t('mysops')+'</h3>'+
       '<div class="searchbar"><input id="sopSearch" placeholder="'+t('search')+'"></div><div id="sops"></div></div>'+
+    (state.session.accessAll?'<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openResets()">🔑 '+(state.lang==='te'?'PIN రీసెట్ అభ్యర్థనలు':'PIN reset requests')+'</button>':'')+
     (state.session.accessAll?picGuidesHtml(true):'')+
     (state.session.accessAll?learningGuardHtml():'')+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
@@ -1478,6 +1525,50 @@ function renderTraining(){
       '<div class="body-text">'+esc("First Monday of every month, 7:30–8:30 PM, after closing. Run by the Founder.\n1. 15 min, everyone: what went wrong last month.\n2. 30 min, by role: revise one or two SOPs; Store Helpers use the picture cards and voice notes.\n3. 15 min, quick check: simple questions or a short demonstration.")+'</div></div>'+
     '<div class="card"><h3>'+(te?'నెలవారీ క్రమం':'Monthly rotation')+'</h3>'+rows+
       '<div class="muted" style="font-size:12.5px;margin-top:10px">'+esc("Rule: if something went wrong in a month, that SOP is covered first the next month, whatever the plan says. Technical and product training is in PB1 Academy, not here.")+'</div></div>';
+}
+
+/* --- Admin: PIN reset requests (Founder / Satish only) -------------------- */
+function openResets(){ state.view={name:'resets'}; render(); }
+function renderResets(){
+  var te=state.lang==='te';
+  M.innerHTML='<button class="btn ghost" style="margin-bottom:12px" onclick="state.view=null;render()">‹ '+t('back')+'</button>'+
+    '<div class="card"><h2>🔑 '+(te?'PIN రీసెట్ అభ్యర్థనలు':'PIN reset requests')+'</h2>'+
+    '<div class="muted" style="margin:-4px 0 6px">'+(te?'కొత్త PIN సెట్ చేస్తే అది రోస్టర్‌లో, PB1 Core లో కూడా మారుతుంది.':'Setting a new PIN updates the roster and PB1 Core together.')+'</div>'+
+    '<div id="rlist"><div class="muted">'+t('loading')+'</div></div></div>';
+  api('listResets',{token:tok()}).then(function(d){
+    var el=document.getElementById('rlist'); if(!el)return;
+    if(!d.ok){ el.innerHTML='<div class="pending">'+esc(d.error||'')+'</div>'; return; }
+    var rows=d.data||[];
+    if(!rows.length){ el.innerHTML='<div class="pending">'+(te?'పెండింగ్ అభ్యర్థనలు లేవు.':'No pending requests.')+'</div>'; return; }
+    el.innerHTML=rows.map(function(r){
+      var rid=esc(r.emp_id);
+      return '<div class="item" style="display:block">'+
+        '<div class="main"><div class="t">'+esc(r.person||r.emp_id)+'</div><div class="s">'+esc(r.emp_id)+'</div></div>'+
+        '<div id="set-'+rid+'" style="margin-top:8px">'+
+          '<button class="btn" style="width:100%" onclick="showSetPin(\''+rid+'\')">'+(te?'కొత్త PIN సెట్':'Set new PIN')+'</button>'+
+        '</div></div>';
+    }).join('');
+  });
+}
+function showSetPin(emp){
+  var te=state.lang==='te', box=document.getElementById('set-'+emp); if(!box)return;
+  box.innerHTML='<div class="lfield" style="margin-bottom:8px"><div class="inbox"><span class="ic">🔑</span>'+
+      '<input id="np-'+emp+'" type="text" inputmode="numeric" maxlength="6" placeholder="'+(te?'కొత్త 4–6 అంకెల PIN':'New 4–6 digit PIN')+'"></div></div>'+
+    '<div id="nmsg-'+emp+'"></div>'+
+    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="renderResets()">'+t('back')+'</button>'+
+    '<button class="btn" style="flex:1" onclick="submitSetPin(\''+emp+'\')">'+(te?'సేవ్':'Save')+'</button></div>';
+  var inp=document.getElementById('np-'+emp); inp.focus();
+  inp.addEventListener('input',function(){ this.value=this.value.replace(/[^0-9]/g,''); });
+}
+function submitSetPin(emp){
+  var te=state.lang==='te', inp=document.getElementById('np-'+emp), msg=document.getElementById('nmsg-'+emp);
+  var pin=(inp.value||'').trim();
+  if(!/^\d{4,6}$/.test(pin)){ msg.innerHTML='<div class="pending" style="margin-bottom:6px">'+(te?'4–6 అంకెలు కావాలి.':'Must be 4–6 digits.')+'</div>'; inp.focus(); return; }
+  api('doReset',{token:tok(),emp_id:emp,new_pin:pin}).then(function(d){
+    if(!d.ok){ msg.innerHTML='<div class="pending" style="margin-bottom:6px">'+esc(d.error||'')+'</div>'; return; }
+    toast((te?'PIN మార్చబడింది — ':'PIN updated — ')+emp);
+    renderResets();
+  });
 }
 
 /* --- Learning-agent guardrails (Delivery H) — shown to Founder/managers --- */
