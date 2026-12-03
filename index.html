@@ -170,6 +170,23 @@
   .sop-badge.upd{background:var(--gold-soft);color:#6a5200;border:1px solid var(--gold);}
   .sop-badge.wip{background:var(--card-2);color:var(--gold);border:1px solid var(--border);}
   .body-text{white-space:pre-wrap;font-size:17px;line-height:1.7;}
+  /* Dispatch checklist */
+  .tpseg{display:flex;gap:8px;}
+  .tpseg button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);
+    font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;}
+  .tpseg button.on{border-color:var(--navy);background:var(--navy);color:#fff;}
+  .dprog{margin:0 2px 12px;}
+  .dprog .bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .dprog .bar span{display:block;height:100%;background:var(--gold);transition:width .2s;}
+  .dprog .lbl{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:5px;}
+  .dcheck{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;color:inherit;}
+  .dcheck .box{flex-shrink:0;width:30px;height:30px;border-radius:8px;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--muted);}
+  .dcheck.on{border-color:var(--gold);background:var(--gold-soft);}
+  .dcheck.on .box{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .dcheck .dtxt{flex:1;font-size:14.5px;line-height:1.45;}
+  .dcheck.on .dtxt{color:var(--muted);text-decoration:line-through;}
   .te .body-text, .body-text.te{font-family:'Noto Sans Telugu','Inter',sans-serif;}
 
   .searchbar input{width:100%;min-height:var(--tap);border:1px solid var(--border);border-radius:14px;
@@ -926,6 +943,7 @@ function render(){
   document.body.classList.toggle('auth', !state.session);
   if(!state.session){ renderLogin(); return; }
   if(state.view && state.view.name==='pic'){ renderPic(); return; }
+  if(state.view && state.view.name==='dispatch'){ renderDispatch(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -1037,6 +1055,7 @@ function renderHome(){
   }
   h.innerHTML +=
     '<div class="card"><h2>'+esc(r.role_name)+'</h2><div class="muted">'+esc(r.person||'')+'</div></div>'+
+    (dispatchAllowed()?'<button class="btn" style="width:100%;margin-bottom:12px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
     '<div id="topline"></div>'+
     '<div class="card"><h3>'+t('resp')+'</h3><div id="resp"><div class="muted">'+t('loading')+'</div></div></div>'+
     '<div class="card"><h3>'+t('checklist')+'</h3><div id="cl"></div></div>'+
@@ -1169,7 +1188,9 @@ function renderHelperHome(){
     '<div class="card"><h2>'+esc(state.session.person||'')+'</h2>'+
       '<div class="muted">'+esc(state.session.role_name)+'</div>'+
       '<div class="clock" style="margin-top:8px;font-size:15px">📋 '+hello+'</div></div>'+
-    '<div id="htop"></div><div id="hcards"></div>'+
+    '<div id="htop"></div>'+
+    (dispatchAllowed()?'<button class="btn" style="width:100%;margin:4px 0 14px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
+    '<div id="hcards"></div>'+
     '<div id="hpic"></div>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   var hp=document.getElementById('hpic'); if(hp) hp.innerHTML=picGuidesHtml(false);
@@ -1287,6 +1308,86 @@ function printPics(code){
    '</body></html>');
   w.document.close();
 }
+/* --- 14-step Dispatch Checklist (STOCK-005) ------------------------------- *
+   Per-invoice run. Steps 1–8 (check & pack) and 14 (record) always apply;
+   steps 9–13 are the third-party-transport block and are hidden when the
+   dispatch is not on a third-party vehicle. Goes live 19 Dec with Phase 2.
+   Text is verbatim from STOCK-005 C / D / F.                                  */
+var DISPATCH_LIVE_FROM='2026-12-19';
+var DISPATCH_STEPS=[
+ {n:1, grp:'pack', en:'Match the label, not the look. For each bill line, read brand, size or rating, colour and length on the product label; it must match the bill exactly (e.g. "2.5 sq mm, red, 90 m").'},
+ {n:2, grp:'pack', en:'Count twice. One person reads the bill, the other counts; then swap.'},
+ {n:3, grp:'pack', en:'Tick each line on the bill copy as it is matched.'},
+ {n:4, grp:'pack', en:'Pack straight away. Once a line is checked, it goes directly into the carton or packing material, never back on the counter or shelf. Small items in cartons; coils and bulky items wrapped and tied.'},
+ {n:5, grp:'pack', en:'Label every package with customer name, invoice number and "Box 1 of 2" etc. Keep a bill copy inside or taped to the first box.'},
+ {n:6, grp:'pack', en:"Satish's OK. If Satish is not doing the dispatch, send him a photo of the checked material with the bill on WhatsApp before sealing, and wait for his OK."},
+ {n:7, grp:'pack', en:'Seal. Nothing is added to or taken out of a sealed box. Any change means open, recheck against the bill and reseal.'},
+ {n:8, grp:'pack', en:'In doubt, stop. Call Satish. Never guess or substitute an item.'},
+ {n:9,  grp:'tp', en:'Arrange the vehicle and confirm the charge and who pays it.'},
+ {n:10, grp:'tp', en:'Call the customer: the material is being dispatched now, the transport charge, and how long it will take to reach.'},
+ {n:11, grp:'tp', en:'If the customer pays transport, get their OK on the charge on WhatsApp before the vehicle starts. If PBG pays, Satish confirms it and it is recorded as an expense (CASH-001).'},
+ {n:12, grp:'tp', en:"Brief the driver: give them the customer's number and ask them to call before starting and again when close. Send the customer the driver's or transporter's name and number, plus the live tracking link if there is one (MSG-001 \"Dispatch on the way\")."},
+ {n:13, grp:'tp', en:'Record the charge, expected arrival time and driver details in the dispatch log.'},
+ {n:14, grp:'final', en:"Record the dispatch in the PB1 Core dispatch log. Proof of delivery is the customer's signature on the invoice copy — our helper brings it back the next working day, or the customer sends a WhatsApp photo. Latha marks it Delivered."}
+];
+function dispatchAllowed(){ var r=(state.session&&state.session.role_id)||''; return ['FOUNDER','SATISH','LATHA','ARJUN','NAGENDER'].indexOf(r)>=0; }
+function openDispatch(){ state.dispatch={invoice:'',customer:'',tp:null,done:{}}; state.view={name:'dispatch'}; render(); }
+function closeDispatch(){ state.view=null; render(); }
+function dispatchSetTP(v){ state.dispatch.tp=v; render(); }
+function dispatchTick(n){ var d=state.dispatch; d.done[n]=!d.done[n]; render(); }
+function dispatchField(which,val){ state.dispatch[which]=val; }
+function dispatchReset(){ openDispatch(); }
+function renderDispatch(){
+  var te=state.lang==='te', d=state.dispatch;
+  var steps=DISPATCH_STEPS.filter(function(s){ return s.grp!=='tp' || d.tp==='yes'; });
+  var total=steps.length, done=steps.filter(function(s){ return d.done[s.n]; }).length;
+  var lockNote = (new Date(DISPATCH_LIVE_FROM+'T00:00:00')>new Date())
+    ? '<div class="card" style="background:var(--gold-soft);border-color:var(--gold);padding:10px 12px;margin-bottom:12px"><b>'+(te?'ఫేజ్ 2 · 19 డిసెంబర్ 2026 నుండి':'Phase 2 · starts 19 Dec 2026')+'</b><div style="font-size:13px;color:var(--muted);margin-top:2px">'+(te?'ఇది డెమో. లైవ్‌లో ప్రతి డిస్పాచ్‌కు ఇది నింపాలి.':'Demo preview. When live, this is filled for every dispatch (STOCK-005).')+'</div></div>'
+    : '';
+  var tpRow = '<div class="card" style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:8px">'+(te?'PBG సిబ్బంది నడపని వాహనమా? (పోర్టర్/ఉబర్/ఆటో/ట్రాన్స్‌పోర్టర్)':'Vehicle NOT driven by PBG staff? (Porter / Uber / auto / transporter)')+'</div>'+
+    '<div class="tpseg">'+
+      '<button class="'+(d.tp==='yes'?'on':'')+'" onclick="dispatchSetTP(\'yes\')">'+(te?'అవును':'Yes')+'</button>'+
+      '<button class="'+(d.tp==='no'?'on':'')+'" onclick="dispatchSetTP(\'no\')">'+(te?'కాదు — మా డెలివరీ':'No — our own delivery')+'</button>'+
+    '</div></div>';
+  var listHtml='';
+  if(d.tp===null){
+    listHtml='<div class="pending">'+(te?'పైన ఎంచుకోండి — అప్పుడు దశలు కనిపిస్తాయి.':'Choose above — the steps appear once you answer.')+'</div>';
+  } else {
+    var lastGrp=null;
+    steps.forEach(function(s){
+      if(s.grp!==lastGrp){ lastGrp=s.grp;
+        var h = s.grp==='pack' ? (te?'సరిచూడటం, ప్యాకింగ్ (ప్రతి డిస్పాచ్)':'Check & pack (every dispatch)')
+              : s.grp==='tp' ? (te?'రవాణా — థర్డ్-పార్టీ వాహనం':'Transport — third-party vehicle')
+              : (te?'రికార్డు, డెలివరీ రుజువు':'Record & proof of delivery');
+        listHtml+='<div class="depthead">'+h+'</div>';
+      }
+      var on=!!d.done[s.n];
+      listHtml+='<button class="dcheck'+(on?' on':'')+'" onclick="dispatchTick('+s.n+')">'+
+        '<span class="box">'+(on?'✓':s.n)+'</span>'+
+        '<span class="dtxt">'+esc(s.en)+'</span></button>';
+    });
+    if(d.tp==='no'){ listHtml+='<div class="muted" style="font-size:12.5px;margin:8px 2px">'+(te?'థర్డ్-పార్టీ దశలు (9–13) ఈ డిస్పాచ్‌కు అవసరం లేదు.':'Third-party steps (9–13) are not needed for this dispatch.')+'</div>'; }
+    listHtml+='<div class="muted" style="font-size:12.5px;margin:10px 2px">'+(te?'అవుట్‌స్టేషన్ లోడ్? STOCK-005 (E) లో అదనపు దశలు: ప్యాకింగ్, e-way bill, LR నంబర్, బీమా.':'Outstation load? Extra steps in STOCK-005 (E): transit packing, e-way bill, LR number, insurance.')+'</div>';
+  }
+  var progress = d.tp!==null ? '<div class="dprog"><div class="bar"><span style="width:'+(total?Math.round(done/total*100):0)+'%"></span></div><div class="lbl">'+done+' / '+total+' '+(te?'దశలు':'steps')+'</div></div>' : '';
+  var allDone = d.tp!==null && done===total;
+  M.innerHTML=
+    '<button class="btn ghost" style="margin-bottom:12px" onclick="closeDispatch()">‹ '+t('back')+'</button>'+
+    lockNote+
+    '<div class="card"><h2>📦 '+(te?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</h2>'+
+      '<div class="muted" style="margin:-4px 0 10px">STOCK-005 · '+(te?'ప్రతి ఇన్వాయిస్‌కు ఒకసారి':'one run per invoice')+'</div>'+
+      '<div class="searchbar" style="margin-bottom:8px"><input id="dinv" placeholder="'+(te?'ఇన్వాయిస్ నంబర్':'Invoice number')+'" value="'+esc(d.invoice)+'" oninput="dispatchField(\'invoice\',this.value)"></div>'+
+      '<div class="searchbar"><input id="dcust" placeholder="'+(te?'కస్టమర్ (ఐచ్ఛికం)':'Customer (optional)')+'" value="'+esc(d.customer)+'" oninput="dispatchField(\'customer\',this.value)"></div>'+
+    '</div>'+
+    tpRow+ progress+
+    '<div class="card">'+listHtml+'</div>'+
+    (allDone?'<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><b>✓ '+(te?'అన్ని దశలు పూర్తి':'All steps done')+'</b><div style="font-size:13px;color:var(--muted);margin-top:2px">'+(te?'లైవ్‌లో ఇది డిస్పాచ్ లాగ్‌లో సేవ్ అవుతుంది.':'When live, this run is saved to the dispatch log.')+'</div></div>':'')+
+    '<div style="display:flex;gap:10px;margin:12px 0 24px">'+
+      '<button class="btn ghost" style="flex:1" onclick="dispatchReset()">'+(te?'కొత్త డిస్పాచ్':'New dispatch')+'</button>'+
+      '<button class="btn" style="flex:1" onclick="closeDispatch()">'+t('back')+'</button>'+
+    '</div>';
+}
+
 /* Simple navy/gold placeholder image so the picture layout is visible in
    preview. Replaced by the real store photo (image_url) once provided. */
 function demoPhoto(label){
