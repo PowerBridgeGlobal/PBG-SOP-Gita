@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0B1F4D">
+<meta name="theme-color" content="#00132D">
 <title>PBG SOP Gita</title>
 <meta name="description" content="PBG SOP Gita — PowerBridge Global's living handbook. Your role, daily checklist and SOPs in English and Telugu.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -178,10 +178,10 @@
   .hcard .photo.ph{border-style:dashed;}
   .hcard .photo img{width:100%;height:100%;object-fit:cover;display:block;}
   .hcard.playing{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);}
-  .hcard.playing .speak{background:var(--gold);color:#0B1F4D;animation:pulse 1s infinite;}
+  .hcard.playing .speak{background:var(--gold);color:#00132D;animation:pulse 1s infinite;}
   @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
   .hcard .hrow{display:flex;align-items:center;gap:12px;}
-  .hcard .num{width:44px;height:44px;border-radius:12px;background:var(--gold);color:#0B1F4D;
+  .hcard .num{width:44px;height:44px;border-radius:12px;background:var(--gold);color:#00132D;
     display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;}
   .hcard .cap{flex:1;font-size:22px;font-weight:700;}
   .hcard .cap small{display:block;font-size:13px;font-weight:500;color:var(--muted);}
@@ -208,13 +208,13 @@
     </div>
   </header>
   <main id="main"></main>
-  <footer>PowerBridge Global · PBG SOP Gita · v1.1</footer>
+  <footer>PowerBridge Global · PBG SOP Gita · v1.2</footer>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* =======================================================================
-   PBG GEETA — standalone handbook app (Stage C)
+   PBG SOP GITA — standalone handbook app (Stage C)
    -----------------------------------------------------------------------
    TO GO LIVE: set API_URL below to your deployed Geeta web-app /exec URL.
    While API_URL is blank, the app runs in SAMPLE PREVIEW mode with built-in
@@ -282,33 +282,109 @@ var DEMO_ROLES = {
   NAGENDER:{role_id:"NAGENDER",role_name:"Store Helper & Vehicle In-charge",person:"Nagender",helper_mode:"Y",accessAll:false,pricingOK:false},
   FATHER:{role_id:"FATHER",role_name:"Collections & Audit Supervisor",person:"Srinivas Sarma",helper_mode:"N",accessAll:false,pricingOK:false}
 };
+/* ---- v1.2 role responsibilities + desk-sheet "Today" tasks (demo data) ---- */
+var V12_RESP = {
+  FOUNDER:"Final approvals (dispatch, customer credit, discounts beyond Satish's limit, stock adjustments, petty cash top-up, leave)\nSupplier payments and supplier credit\nDay-30 invoice calls\nMonthly training (TRN-001)\nRemoves access when someone leaves (IT-001)",
+  SATISH:"About 90% of sales and dispatches\nBaseline prices to Latha\nOpening and closing supervision; cash reconciliation\nVendor issues and claims within 1 day\nUrgent purchases (PO slip); petty cash approval above ₹500\nSaturday payment calls; daily lead check",
+  LATHA:"Leads, quotations and follow-ups\nPayment WhatsApp reminders (Mon, Wed, Fri) and calls (Tue, Thu)\nInward invoice checks; next-day dispatch matching\nCash-bill photos; replacement register; customer claim updates",
+  RADHIKA:"Billing and Tally; bank reconciliation (Mon, Wed, Fri)\nPurchase entries and filing; petty cash\nSystem check at opening; daily Tally backup\nNegative stock report; audit figures; Friday replacement entries\nMonthly data to the auditor by the 5th",
+  ARJUN:"Opens and locks the store\nCounting, packing and placement; keeps the racks in order\nAudit counts",
+  NAGENDER:"Daily vehicle checks; procurement pickups\nCounting and packing\nBackup opener and locker",
+  FATHER:"Reviews escalated payment cases\nSaturday stock spot checks\nReceives closing cash when the Founder is away\nNever contacts customers"
+};
+var V12_DESKS = {
+  FOUNDER:[
+    {t:"11:30 AM",en:"CCTV check"},
+    {t:"As it comes",en:"Approvals: dispatch, credit, discounts beyond Satish's limit, stock adjustments, petty cash top-up, leave"},
+    {t:"As it comes",en:"Supplier payments and supplier credit tracking"},
+    {t:"Day 30",en:"Personal call on any invoice unpaid at day 30"},
+    {t:"First Monday 7:30 PM",en:"Monthly training"}
+  ],
+  SATISH:[
+    {t:"11:15–11:45",en:"Store ready for business: shutter, lights, systems, staff present"},
+    {t:"11:45–12:00",en:"Give Latha the day's baseline prices; call any customer who broke yesterday's payment promise"},
+    {t:"12:00–2:00",en:"Sales calls and walk-in customers; approve today's dispatches"},
+    {t:"2:00–2:45",en:"Lunch",lunch:true},
+    {t:"2:45–7:00",en:"Sales, dispatch and purchase. Urgent purchase: PO slip and tell the Founder"},
+    {t:"As it comes",en:"Check the dispatch photo before boxes are sealed"},
+    {t:"As it comes",en:"Every credit dispatch: remind pending bills and any due in the next 7 days; record the promise-to-pay date"},
+    {t:"As it comes",en:"Raise any vendor shortage, damage or warranty claim within 1 day"},
+    {t:"As it comes",en:"Approve petty cash spends above ₹500"},
+    {t:"7:00–7:30",en:"WhatsApp enquiries logged in PB1 Core; reconcile cash, UPI and card; hand cash to the Founder (or his father)"},
+    {t:"Closing",en:"CCTV and biometric ON; final security check"},
+    {t:"Saturday 1:00–2:00",en:"Payment calls; weekly overdue summary to the Founder",days:["Sat"]},
+    {t:"Saturday 6:00–7:00",en:"Review stock check differences; report to the Founder",days:["Sat"],live_from:"2027-01-09"}
+  ],
+  LATHA:[
+    {t:"11:15–11:30",en:"Log overnight WhatsApp enquiries in PB1 Core"},
+    {t:"11:30–12:00",en:"New quotations; call the customer within 5 minutes of sending"},
+    {t:"12:00–1:00",en:"Quotation follow-ups: once a day for 7 days, then mark Stale"},
+    {t:"Mon, Wed, Fri 1:00–2:00",en:"Payment WhatsApp reminders (after Radhika's bank reconciliation)",days:["Mon","Wed","Fri"]},
+    {t:"Tue, Thu 1:00–2:00",en:"Payment calls; record promise-to-pay dates",days:["Tue","Thu"]},
+    {t:"2:00–2:45",en:"Lunch",lunch:true},
+    {t:"2:45–5:00",en:"New quotations; check supplier invoices when material arrives"},
+    {t:"5:00–5:30",en:"Retry customers not reached earlier"},
+    {t:"5:30–7:00",en:"Quotations; replacement register; customer claim updates"},
+    {t:"7:00–7:20",en:"Match material against bills for next-day dispatch"},
+    {t:"7:20–7:30",en:"Upload photos of today's cash bills to PB1 Core"}
+  ],
+  RADHIKA:[
+    {t:"11:15–11:45",en:"Check CCTV, computers and the billing system"},
+    {t:"Mon, Wed, Fri 11:45–12:15",en:"Bank reconciliation (before Latha's 1 PM reminders)",days:["Mon","Wed","Fri"]},
+    {t:"12:15–2:00",en:"Sales billing and Tally accounts"},
+    {t:"2:00–2:45",en:"Lunch",lunch:true},
+    {t:"2:45–5:00",en:"Enter verified purchase bills and file them; record petty cash in PB1 Core"},
+    {t:"5:00–7:00",en:"Billing, accounts and pending work; pay regular transporters after checking vs the dispatch log"},
+    {t:"Before closing",en:"Daily Tally backup, saved off the office computer"},
+    {t:"Friday 5:00–6:00",en:"Replacement entries in Tally",days:["Fri"]},
+    {t:"Saturday",en:"Match petty cash with PB1 Core; the Founder approves the top-up to ₹5,000",days:["Sat"]},
+    {t:"Saturday 6:00–7:00",en:"Negative stock report and Tally figures for the stock check",days:["Sat"],live_from:"2027-01-09"},
+    {t:"By the 5th",en:"Send the monthly data to the auditor's office"}
+  ],
+  ARJUN:[
+    {t:"11:15",en:"Open shutter and door",te:"షటర్, డోర్ తెరవండి",ph:"shutter"},
+    {t:"11:15",en:"Mark attendance",te:"హాజరు వేయండి",ph:"attendance"},
+    {t:"11:15–11:30",en:"Bike out; ramp and chain",te:"బండి బయటకు, ర్యాంప్, చైన్",ph:"ramp"},
+    {t:"11:15–11:30",en:"Water, dustbin covers, bottles on tables",te:"నీళ్లు, డస్ట్‌బిన్ కవర్, టేబుల్ మీಒ6d బాటిల్స్",ph:"water"},
+    {t:"As it comes",en:"New stock: count it, then put it on its shelf code",te:"లెక్కపెట్టి, దాని షెల్ఫ్‌లో పెట్టండి",ph:"inward"},
+    {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",ph:"packing"},
+    {t:"7:00–7:20",en:"Stock back on shelves",te:"సామాను షెల్ఫ్‌లో సర్దండి",ph:"shelves"},
+    {t:"7:20–7:30",en:"Pack tomorrow's parcels; garbage out",te:"రేపటి ప్యాకింగ్, చెత్త బయట",ph:"parcel"},
+    {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",ph:"closing"},
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",ph:"count",days:["Sat"],live_from:"2027-01-09"}
+  ],
+  NAGENDER:[
+    {t:"11:15–11:45",en:"Check both bikes: tyres, brakes, lights, horn, fuel",te:"రెండు బండ్లు చెక్ చేయండి",ph:"bike"},
+    {t:"11:15–11:45",en:"Photo of each bike and its meter reading",te:"ప్రతి బండి ఫోటో, మీటర్ ఫోటో",ph:"odometer"},
+    {t:"As it comes",en:"Any problem: tell Satish; don't ride the bike",te:"సమస్య ఉంటే సతీష్‌కు చెప్పండి",ph:"issue"},
+    {t:"As it comes",en:"Pickups only with Satish's PO slip",te:"PO స్లిప్ ఉంటేనే పికప్",ph:"pickup"},
+    {t:"As it comes",en:"New stock / packing: count and pack with Arjun",te:"అర్జున్‌తో లెక్క, ప్యాకింగ్",ph:"packing"},
+    {t:"7:00–7:30",en:"Stock back; pack tomorrow's parcels",te:"సామాను సర్దండి, రేపటి ప్యాకింగ్",ph:"shelves"},
+    {t:"As it comes",en:"Arjun away: open and lock the store",te:"అర్జున్ లేకపోతే షాప్ తెరిచి, లాక్ చేయండి",ph:"shutter"},
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",ph:"count",days:["Sat"],live_from:"2027-01-09"}
+  ],
+  FATHER:[
+    {t:"Weekly",en:"Review escalated payment cases (broken promises, supply stops); report to the Founder"},
+    {t:"Weekly",en:"Check that Latha and Satish follow up on time"},
+    {t:"Saturday 6:00–7:00",en:"Random stock and shelf spot checks; review differences with Satish",days:["Sat"],live_from:"2027-01-09"},
+    {t:"Always",en:"Never contact customers directly",rule:true}
+  ]
+};
+var V12_TOPLINE="Work by the clock. Everything here you do without asking. Ask Satish only if something is not here or a step can't be done.";
 function demoRoleData(id){
   var r = DEMO_ROLES[id];
-  var helper = r.helper_mode === "Y";
-  var checklist = helper ? [
-    {order:1, time_block:"Store opening",item_en:"Open shutter and main door",item_te:"",image_url:demoPhoto('shutter'),audio_url:""},
-    {order:2, time_block:"Store opening",item_en:"Switch on lights and fans",item_te:"",image_url:demoPhoto('lights'),audio_url:""},
-    {order:3, time_block:"Store opening",item_en:"Mark attendance (biometric)",item_te:"",image_url:demoPhoto('attendance'),audio_url:""},
-    {order:4, time_block:"Store opening",item_en:"Check drinking water; arrange if low",item_te:"",image_url:demoPhoto('water'),audio_url:""},
-    {order:5, time_block:"Store opening",item_en:"Quick clean / tidy the store",item_te:"",image_url:demoPhoto('clean'),audio_url:""},
-    {order:6, time_block:"Midday",item_en:"Receive incoming stock; help check against challan",item_te:"",image_url:demoPhoto('inward'),audio_url:""},
-    {order:7, time_block:"Midday",item_en:"Pack orders carefully",item_te:"",image_url:demoPhoto('packing'),audio_url:""},
-    {order:8, time_block:"Midday",item_en:"Help load the vehicle for dispatch",item_te:"",image_url:demoPhoto('dispatch'),audio_url:""},
-    {order:9, time_block:"Midday",item_en:"Help customers carry goods",item_te:"",image_url:demoPhoto('customer'),audio_url:""},
-    {order:10,time_block:"Evening",item_en:"Tidy counters and storage",item_te:"",image_url:demoPhoto('tidy'),audio_url:""},
-    {order:11,time_block:"Evening",item_en:"Check all items are back in place",item_te:"",image_url:demoPhoto('check'),audio_url:""},
-    {order:12,time_block:"Store closing",item_en:"Switch off lights/fans (as instructed)",item_te:"",image_url:demoPhoto('off'),audio_url:""},
-    {order:13,time_block:"Store closing",item_en:"Lock shutter (if assigned)",item_te:"",image_url:demoPhoto('closing'),audio_url:""}
-  ] : [
-    {order:1,time_block:"Morning",item_en:"[SAMPLE] Review today's leads / tasks",item_te:""},
-    {order:2,time_block:"Midday",item_en:"[SAMPLE] Follow up open quotations",item_te:""},
-    {order:3,time_block:"Evening",item_en:"[SAMPLE] Update day's status",item_te:""}
-  ];
+  var desk = (V12_DESKS[id]||[]).map(function(x,i){
+    return {order:i+1, time_block:x.t, item_en:x.en, item_te:x.te||'',
+      image_url:x.ph?demoPhoto(x.ph):'', audio_url:'',
+      days:x.days||null, live_from:x.live_from||'', lunch:!!x.lunch, rule:!!x.rule};
+  });
+  var resp = r.responsibilities_en || V12_RESP[id] || '';
   var sops = [
-    {code:"STO-001",title_en:"Store Opening Procedure",title_te:"",version:"1.1",effective_date:"2026-11-23"},
-    {code:"SAFE-001",title_en:"Safety",title_te:"",version:"1.1",effective_date:"2026-11-23"}
+    {code:"STO-001",title_en:"Store Opening",title_te:"",version:"1.2",effective_date:"2026-12-05"},
+    {code:"SAFE-001",title_en:"Safety & Emergencies",title_te:"",version:"1.2",effective_date:"2026-12-05"}
   ];
-  return { role:r, checklist:checklist, sops:sops, helper_mode:r.helper_mode, covering:demoCovering(id) };
+  return { role:Object.assign({},r,{responsibilities_en:resp}), checklist:desk, sops:sops,
+    helper_mode:r.helper_mode, covering:demoCovering(id), topLine:V12_TOPLINE };
 }
 function demoCovering(id){
   if(String(id).toUpperCase()==='ARJUN') return [{absent_role_id:'NAGENDER',absent_person:'Nagender',
@@ -322,8 +398,8 @@ function empToRoleDemo(emp){
   return map[u] || (DEMO_ROLES[u]?u:'');
 }
 var DEMO_SOP_BODY = {
-  "STO-001":"[SAMPLE TEXT — your approved v1.1 wording will replace this.]\n\nThis is placeholder content to show how an SOP page looks: title, version and effective date at the top, then the step-by-step body. The real Store Opening Procedure (English + Telugu) loads when you paste the v1.1 master.",
-  "SAFE-001":"[SAMPLE TEXT — your approved v1.1 wording will replace this.]\n\nPlaceholder safety SOP body for preview only."
+  "STO-001":"• Arjun opens the shutter and door; Nagender is the backup. The store opens at 11:15 AM (published hours: 11:15 AM–7:30 PM).\n• Everyone marks attendance on the biometric device.\n• Take out the two-wheeler kept inside; move the ramp to the other shutter and chain it.\n• Arjun checks the water dispenser and arranges water if low; fit dustbin liners; fill and place water bottles on each table.\n• Nagender does the daily vehicle check (VEH-001).\n• Radhika checks that the CCTV, computers and billing system are working.\n• Satish confirms the store is ready for business.\n• No daily WhatsApp to the Founder; the Founder checks CCTV at 11:30 AM.",
+  "SAFE-001":"• Main power switch: between the two shutters, outside the main door. In any electrical fire, smoke or shock, switch it off first.\n• Never use water on an electrical fire.\n• If someone gets a shock, cut the power first; do not touch them until the power is off.\n• Emergency numbers: 112 (all emergencies), 101 (fire), 108 (ambulance). Then call the Founder and Satish. Keep these numbers displayed near the counter.\n• Fire extinguisher: at least one ABC or CO2 extinguisher near the main door.\n• First-aid box kept at the store."
 };
 
 /* ---------------- API (demo or live) -------------------------------------- */
@@ -335,7 +411,7 @@ function demoApi(action, p){
   return new Promise(function(res){
     setTimeout(function(){
       if(action==='getRole') res({ok:true,data:demoRoleData((p.role_id||'').toUpperCase())});
-      else if(action==='getSOP') res({ok:true,data:{code:p.code,title_en:({ "STO-001":"Store Opening Procedure","SAFE-001":"Safety"})[p.code]||p.code,title_te:"",version:"1.1",effective_date:"2026-11-23",body_en:DEMO_SOP_BODY[p.code]||"[SAMPLE]",body_te:""}});
+      else if(action==='getSOP') res({ok:true,data:{code:p.code,title_en:({ "STO-001":"Store Opening Procedure","SAFE-001":"Safety"})[p.code]||p.code,title_te:"",version:"1.2",effective_date:"2026-12-05",body_en:DEMO_SOP_BODY[p.code]||"[SAMPLE]",body_te:""}});
       else if(action==='getTraining') res({ok:true,data:[{month:"2026-12",sop_topics:"[SAMPLE] Opening / Closing / Vehicle",technical_topic:"Wires",questions_en:"",questions_te:""}]});
       else if(action==='acknowledge') res({ok:true,data:{AckID:'DEMO'}});
       else if(action==='login'){
@@ -441,7 +517,7 @@ function renderLogin(){
         '<button class="btn-signin" id="loginBtn" type="submit" disabled>'+esc(t('signInBtn'))+ICN.arrow+'</button>'+
         '<p class="help">'+esc(t('forgot'))+'</p>'+
       '</form>'+
-      '<p class="vfoot">PowerBridge Global · SOP Gita v1.1 · effective 23 Nov 2026</p>'+
+      '<p class="vfoot">PowerBridge Global · SOP Gita v1.2 · effective 5 Dec 2026</p>'+
     '</section>'+
   '</div>';
   bindLogin();
@@ -485,12 +561,13 @@ function renderHome(){
   var r = state.allView || state.session;
   M.innerHTML = '<div id="home"></div>';
   var h=document.getElementById('home');
-  if(DEMO) h.innerHTML='<div class="demo-banner">SAMPLE PREVIEW — placeholder content.</div>';
+  if(DEMO) h.innerHTML='<div class="demo-banner">Demo preview — v1.2 content. Photos are samples; some Telugu is pending check.</div>';
   if(state.session.accessAll){
     h.innerHTML += '<button class="btn ghost" style="margin-bottom:12px" onclick="pickRole()">'+t('allroles')+'</button>';
   }
   h.innerHTML +=
     '<div class="card"><h2>'+esc(r.role_name)+'</h2><div class="muted">'+esc(r.person||'')+'</div></div>'+
+    '<div id="topline"></div>'+
     '<div class="card"><h3>'+t('resp')+'</h3><div id="resp"><div class="muted">'+t('loading')+'</div></div></div>'+
     '<div class="card"><h3>'+t('checklist')+'</h3><div id="cl"></div></div>'+
     '<div id="covwrap"></div>'+
@@ -512,6 +589,8 @@ function viewRole(id){ state.allView=Object.assign({},DEMO_ROLES[id]); render();
 function loadRole(roleId){
   api('getRole',{role_id:roleId,token:tok()}).then(function(d){
     if(!d.ok){ return; }
+    var tl=document.getElementById('topline');
+    if(tl && d.data.topLine) tl.innerHTML='<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><div style="font-size:14px">'+esc(d.data.topLine)+'</div></div>';
     renderResp(d.data.role||{});
     renderChecklist(d.data.checklist||[]);
     renderCovering(d.data.covering||[]);
@@ -543,14 +622,24 @@ function renderResp(role){
     el.innerHTML = en ? '<ul style="margin:0;padding-left:20px">'+listify(en)+'</ul>' : '<div class="pending">— awaiting content</div>';
   }
 }
+var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function todayCode(){ return WD[new Date().getDay()]; }
+function itemDropped(it){ return it.days && it.days.indexOf(todayCode())<0; }   // day-specific, not today
+function itemLocked(it){ if(!it.live_from) return null; return (new Date(it.live_from+'T00:00:00')>new Date()) ? it.live_from : null; }
 function renderChecklist(items){
   var cl=document.getElementById('cl'); if(!cl)return;
-  if(!items.length){ cl.innerHTML='<div class="pending">'+t('nocheck')+'</div>'; return; }
-  var html='', block=null;
-  items.forEach(function(it){
+  var vis=items.filter(function(it){ return !itemDropped(it); });
+  if(!vis.length){ cl.innerHTML='<div class="pending">'+t('nocheck')+'</div>'; return; }
+  var te=state.lang==='te', html='', block=null, n=0;
+  vis.forEach(function(it){
+    if(it.lunch){ html+='<div class="muted" style="text-align:center;padding:7px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin:8px 0">🍽 '+esc(it.item_en)+' · '+esc(it.time_block)+'</div>'; block=null; return; }
+    if(it.rule){ html+='<div class="card" style="border-color:var(--gold);background:var(--gold-soft);margin:8px 0;padding:10px 12px"><b>'+esc(it.item_en)+'</b></div>'; block=null; return; }
     if(it.time_block!==block){ block=it.time_block; html+='<div class="timeblock">🕐 '+esc(block||'')+'</div>'; }
-    var txt=state.lang==='te' ? (it.item_te||('<span class="pending">'+t('tel_soon')+'</span>')) : esc(it.item_en);
-    html+='<div class="item"><div class="n">'+esc(it.order)+'</div><div class="main"><div class="t">'+txt+'</div></div></div>';
+    n++;
+    var txt=te ? (it.item_te||('<span class="pending">'+t('tel_soon')+'</span>')) : esc(it.item_en);
+    var lock=itemLocked(it);
+    if(lock){ html+='<div class="item" style="opacity:.55"><div class="n">🔒</div><div class="main"><div class="t">'+txt+'</div><div class="s">'+(te?'ప్రారంభం ':'Starts ')+esc(lock)+'</div></div></div>'; }
+    else { html+='<div class="item"><div class="n">'+n+'</div><div class="main"><div class="t">'+txt+'</div></div></div>'; }
   });
   cl.innerHTML=html;
 }
@@ -594,10 +683,11 @@ function renderHelperHome(){
     '<div class="card"><h2>'+esc(state.session.person||'')+'</h2>'+
       '<div class="muted">'+esc(state.session.role_name)+'</div>'+
       '<div class="clock" style="margin-top:8px;font-size:15px">📋 '+hello+'</div></div>'+
-    '<div id="hcards"></div>'+
+    '<div id="htop"></div><div id="hcards"></div>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   api('getRole',{role_id:state.session.role_id,token:tok()}).then(function(d){
-    var items=(d.ok&&d.data.checklist)||[];
+    if(d.ok && d.data.topLine){ var ht=document.getElementById('htop'); if(ht) ht.innerHTML='<div class="card" style="background:var(--gold-soft);border-color:var(--gold)"><div style="font-size:15px">'+esc(d.data.topLine)+'</div></div>'; }
+    var items=((d.ok&&d.data.checklist)||[]).filter(function(it){ return !itemDropped(it); });
     var el=document.getElementById('hcards');
     if(!items.length){ el.innerHTML='<div class="pending">'+t('nocheck')+'</div>'; return; }
     var cov=(d.ok&&d.data.covering)||[];
@@ -611,18 +701,19 @@ function renderHelperHome(){
 }
 function helperCardHtml(it){
   var te = state.lang==='te';
+  var lock = itemLocked(it);
   var cap = te ? (it.item_te ? esc(it.item_te) : '<span class="pending">'+t('tel_soon')+'</span>') : esc(it.item_en);
   var photo = it.image_url
     ? '<div class="photo"><img loading="lazy" alt="" src="'+esc(it.image_url)+'"></div>'
     : '<div class="photo ph">📷 '+(te?'ఫోటో త్వరలో':'photo coming')+'</div>';
   var hasAudio = !!it.audio_url;
   var speakArgs = "'"+esc(it.audio_url||'')+"'";
-  return '<div class="hcard">'+
-    '<div class="clock">🕐 '+esc(it.time_block||'')+'</div>'+
+  return '<div class="hcard"'+(lock?' style="opacity:.55"':'')+'>'+
+    '<div class="clock">🕐 '+esc(it.time_block||'')+(lock?' · '+(te?'ప్రారంభం ':'Starts ')+esc(lock):'')+'</div>'+
     photo+
-    '<div class="hrow"><div class="num">'+esc(it.order)+'</div>'+
+    '<div class="hrow"><div class="num">'+(lock?'🔒':esc(it.order))+'</div>'+
     '<div class="cap">'+cap+'</div>'+
-    '<button class="speak" aria-label="play voice" onclick="playVoice('+speakArgs+',this)">'+(hasAudio?'🔊':'🔈')+'</button>'+
+    (lock?'':'<button class="speak" aria-label="play voice" onclick="playVoice('+speakArgs+',this)">'+(hasAudio?'🔊':'🔈')+'</button>')+
     '</div></div>';
 }
 
@@ -630,10 +721,10 @@ function helperCardHtml(it){
    preview. Replaced by the real store photo (image_url) once provided. */
 function demoPhoto(label){
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260">'+
-    '<rect width="400" height="260" fill="#0B1F4D"/>'+
-    '<circle cx="200" cy="100" r="44" fill="none" stroke="#C9A227" stroke-width="6"/>'+
-    '<circle cx="200" cy="100" r="15" fill="#C9A227"/>'+
-    '<rect x="150" y="150" width="100" height="9" rx="4" fill="#C9A227"/>'+
+    '<rect width="400" height="260" fill="#00132D"/>'+
+    '<circle cx="200" cy="100" r="44" fill="none" stroke="#FEC229" stroke-width="6"/>'+
+    '<circle cx="200" cy="100" r="15" fill="#FEC229"/>'+
+    '<rect x="150" y="150" width="100" height="9" rx="4" fill="#FEC229"/>'+
     '<text x="200" y="200" fill="#AEBEE0" font-family="sans-serif" font-size="17" text-anchor="middle">SAMPLE PHOTO</text>'+
     '<text x="200" y="226" fill="#8094c0" font-family="sans-serif" font-size="14" text-anchor="middle">'+label+'</text>'+
     '</svg>';
