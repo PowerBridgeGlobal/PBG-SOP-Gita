@@ -334,7 +334,7 @@ var STR = {
     search:"Search my SOPs…", version:"Version", effective:"Effective", back:"Back",
     ack:"Read and understood", acked:"Thank you — recorded.", logout:"Sign out",
     tel_soon:"Telugu coming soon", nosops:"No SOPs loaded yet.", nocheck:"No checklist loaded yet.",
-    notrain:"No training loaded for this month yet.", helper_note:"Demo preview. Steps are shown as the handbook's own drawings; the Telugu voice notes are coming soon.",
+    notrain:"No training loaded for this month yet.", helper_note:"Demo preview. Each step is a picture card with a Telugu voice note — tap 🔊 to hear it.",
     allroles:"View any role", wrong:"Wrong Employee ID or PIN.", loading:"Loading…", covering:"Covering today",
     welcome:"Welcome back", subtitle:"Sign in with your Employee ID and PIN.",
     empIdLabel:"Employee ID", pinLabel:"PIN", pinPlaceholder:"6-digit PIN",
@@ -354,7 +354,7 @@ var STR = {
     search:"నా SOPలలో వెతకండి…", version:"వర్షన్", effective:"అమల్లోకి", back:"వెనుకకు",
     ack:"చదివి అర్థమైంది", acked:"ధన్యవాదాలు — నమోదైంది.", logout:"లాగ్ అవుట్",
     tel_soon:"తెలుగు త్వరలో", nosops:"ఇంకా SOPలు లోడ్ కాలేదు.", nocheck:"ఇంకా చెక్‌లిస్ట్ లోడ్ కాలేదు.",
-    notrain:"ఈ నెలకు శిక్షణ ఇంకా లేదు.", helper_note:"డెమో ప్రివ్యూ. దశలు బొమ్మ కార్డులుగా చూపబడతాయి. తెలుగు వాయిస్ త్వరలో.",
+    notrain:"ఈ నెలకు శిక్షణ ఇంకా లేదు.", helper_note:"డెమో ప్రివ్యూ. ప్రతి దశ ఒక బొమ్మ కార్డు, తెలుగు వాయిస్‌తో — వినడానికి 🔊 నొక్కండి.",
     allroles:"ఏ పాత్ర అయినా చూడండి", wrong:"ఉద్యోగి ID లేదా పిన్ తప్పు.", loading:"లోడ్ అవుతోంది…", covering:"ఈ రోజు కవర్",
     welcome:"మళ్లీ స్వాగతం", subtitle:"మీ ఉద్యోగి ID మరియు PIN తో లాగిన్ అవ్వండి.",
     empIdLabel:"ఉద్యోగి ID", pinLabel:"PIN", pinPlaceholder:"6 అంకెల PIN",
@@ -537,6 +537,10 @@ var PICSTEPS=[
    {en:"Write the count and any damage on the sheet",te:"లెక్క, పాడైనవి షీట్‌లో రాయండి",k:"STOCK-006-2"}]}
 ];
 function picGroup(code){ for(var i=0;i<PICSTEPS.length;i++) if(PICSTEPS[i].code===code) return PICSTEPS[i]; return null; }
+/* Telugu voice notes available in assets/audio/<key>.mp3 (Sai Pavan). Grows as
+   more groups are recorded; only keys listed here show a live 🔊 player. */
+var AUDIO_READY={"HR-003-1":1,"HR-003-2":1,"SAFE-001-1":1,"SAFE-001-2":1,"SAFE-001-3":1,"SAFE-001-4":1,"SAFE-001-5":1,"STO-001-1":1,"STO-001-2":1,"STO-001-3":1,"STO-001-4":1,"STO-001-5":1,"STO-001-6":1,"STO-001-7":1,"STO-003-1":1,"STO-003-2":1,"STO-003-3":1,"STO-003-4":1,"STO-003-5":1,"STO-004-1":1,"STO-004-2":1,"STO-004-3":1,"STO-004-4":1,"STO-004-5":1,"STOCK-005-1":1,"STOCK-005-2":1,"STOCK-005-3":1,"STOCK-005-4":1,"STOCK-005-5":1,"STOCK-005-6":1,"STOCK-005-7":1,"STOCK-006-1":1,"STOCK-006-2":1,"STOCK-008-1":1,"STOCK-008-2":1,"STOCK-009-3":1,"STOCK-009-4":1,"STOCK-010-1":1,"STOCK-010-2":1,"STOCK-010-3":1,"STOCK-010-4":1,"STOCK-010-5":1,"STOCK-010-6":1,"VEH-001-1":1,"VEH-001-2":1,"VEH-001-3":1,"VEH-001-4":1,"VEH-001-5":1,"VEH-001-6":1,"VEH-001-7":1,"VEH-001-8":1};
+function audioFor(key){ return (key && AUDIO_READY[key]) ? ('assets/audio/'+key+'.mp3') : ''; }
 function demoRoleData(id){
   var r = DEMO_ROLES[id];
   var desk = (V12_DESKS[id]||[]).map(function(x,i){
@@ -1399,8 +1403,9 @@ function helperCardHtml(it){
   var photo = it.pic_key
     ? '<div class="photo draw"><img loading="lazy" alt="" src="assets/steps/'+esc(it.pic_key)+'.svg"></div>'
     : '';
-  var hasAudio = !!it.audio_url;
-  var speakArgs = "'"+esc(it.audio_url||'')+"'";
+  var au = it.audio_url || audioFor(it.pic_key);
+  var hasAudio = !!au;
+  var speakArgs = "'"+esc(au)+"'";
   var mustTag = it.must_do ? '<span class="musttag">'+(te?'తప్పనిసరి':'must-do')+'</span>' : '';
   return '<div class="hcard"'+(lock?' style="opacity:.55"':'')+'>'+
     '<div class="clock">🕐 '+esc(it.time_block||'')+(lock?' · '+(te?'ప్రారంభం ':'Starts ')+esc(lock):'')+mustTag+'</div>'+
@@ -1451,7 +1456,7 @@ function renderPic(){
      '<div class="piccard">'+
        '<div class="picimg"><img src="assets/steps/'+esc(st.k)+'.svg" alt=""></div>'+
        '<div class="picbody"><div class="bignum">'+(i+1)+'</div>'+
-         '<button class="speak big" aria-label="play voice" onclick="playVoice(\'\',this)">🔈</button>'+
+         '<button class="speak big" aria-label="play voice" onclick="playVoice(\''+audioFor(st.k)+'\',this)">'+(audioFor(st.k)?'🔊':'🔈')+'</button>'+
          '<div class="picen">'+esc(st.en)+'</div>'+
          '<div class="picte">'+esc(st.te)+'</div>'+
        '</div>'+
