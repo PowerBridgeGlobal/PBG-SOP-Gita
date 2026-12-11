@@ -537,6 +537,10 @@ var PICSTEPS=[
    {en:"Write the count and any damage on the sheet",te:"లెక్క, పాడైనవి షీట్‌లో రాయండి",k:"STOCK-006-2"}]}
 ];
 function picGroup(code){ for(var i=0;i<PICSTEPS.length;i++) if(PICSTEPS[i].code===code) return PICSTEPS[i]; return null; }
+/* Telugu voice notes available in assets/audio/<key>.mp3 (Sai Pavan). Grows as
+   more groups are recorded; only keys listed here show a live 🔊 player. */
+var AUDIO_READY={"STO-001-1":1,"STO-001-2":1,"STO-001-3":1,"STO-001-4":1,"STO-001-5":1,"STO-001-6":1,"STO-001-7":1};
+function audioFor(key){ return (key && AUDIO_READY[key]) ? ('assets/audio/'+key+'.mp3') : ''; }
 function demoRoleData(id){
   var r = DEMO_ROLES[id];
   var desk = (V12_DESKS[id]||[]).map(function(x,i){
@@ -1394,8 +1398,9 @@ function helperCardHtml(it){
   var photo = it.pic_key
     ? '<div class="photo draw"><img loading="lazy" alt="" src="assets/steps/'+esc(it.pic_key)+'.svg"></div>'
     : '';
-  var hasAudio = !!it.audio_url;
-  var speakArgs = "'"+esc(it.audio_url||'')+"'";
+  var au = it.audio_url || audioFor(it.pic_key);
+  var hasAudio = !!au;
+  var speakArgs = "'"+esc(au)+"'";
   var mustTag = it.must_do ? '<span class="musttag">'+(te?'తప్పనిసరి':'must-do')+'</span>' : '';
   return '<div class="hcard"'+(lock?' style="opacity:.55"':'')+'>'+
     '<div class="clock">🕐 '+esc(it.time_block||'')+(lock?' · '+(te?'ప్రారంభం ':'Starts ')+esc(lock):'')+mustTag+'</div>'+
@@ -1446,7 +1451,7 @@ function renderPic(){
      '<div class="piccard">'+
        '<div class="picimg"><img src="assets/steps/'+esc(st.k)+'.svg" alt=""></div>'+
        '<div class="picbody"><div class="bignum">'+(i+1)+'</div>'+
-         '<button class="speak big" aria-label="play voice" onclick="playVoice(\'\',this)">🔈</button>'+
+         '<button class="speak big" aria-label="play voice" onclick="playVoice(\''+audioFor(st.k)+'\',this)">'+(audioFor(st.k)?'🔊':'🔈')+'</button>'+
          '<div class="picen">'+esc(st.en)+'</div>'+
          '<div class="picte">'+esc(st.te)+'</div>'+
        '</div>'+
