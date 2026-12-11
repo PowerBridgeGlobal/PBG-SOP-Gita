@@ -991,7 +991,11 @@ function demoApi(action, p){
   });
 }
 var _seq=0;
-function jsonp(action, params){
+function jsonp(action, params){ return jsonpTry_(action, params, 2); }
+/* One retry on a timeout/network error: the Apps Script backend cold-starts and
+   opens the roster workbook on login, which can run long on the first hit. A
+   generous 28s window plus one retry keeps sign-in reliable. */
+function jsonpTry_(action, params, tries){
   return new Promise(function(resolve,reject){
     var cb='__gcb'+(++_seq)+'_'+Date.now();
     var url=new URL(API_URL);
@@ -999,10 +1003,11 @@ function jsonp(action, params){
     Object.keys(params||{}).forEach(function(k){ if(params[k]!=null&&params[k]!=='') url.searchParams.set(k,params[k]); });
     url.searchParams.set('callback',cb);
     var s=document.createElement('script'); var done=false;
-    var timer=setTimeout(function(){ if(!done){done=true;cleanup();reject(new Error('Network timeout'));} },15000);
+    function again(err){ if(tries>1){ resolve(jsonpTry_(action,params,tries-1)); } else { reject(err); } }
+    var timer=setTimeout(function(){ if(!done){done=true;cleanup();again(new Error('Network timeout'));} },28000);
     function cleanup(){ try{delete window[cb];}catch(e){window[cb]=undefined;} if(s.parentNode)s.parentNode.removeChild(s); clearTimeout(timer); }
     window[cb]=function(data){ if(done)return; done=true; cleanup(); resolve(data); };
-    s.onerror=function(){ if(done)return; done=true; cleanup(); reject(new Error('Could not reach the server')); };
+    s.onerror=function(){ if(done)return; done=true; cleanup(); again(new Error('Could not reach the server')); };
     s.src=url.toString(); document.body.appendChild(s);
   });
 }
