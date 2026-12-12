@@ -26,7 +26,7 @@ function seedV12() {
   var sopHeader = SCHEMA.SOPs;
   var sopRows = REG.map(function (r) {
     var o = { SopID: 'SOP-' + r.code, code: r.code, title_en: r.title_en, title_te: TITLE_TE[r.code] || '',
-      department: r.dept, version: '1.2', effective_date: '2026-12-05',
+      department: r.dept, version: '1.2', effective_date: '2026-12-15',
       body_en: BODY[r.code] || '', body_te: BODY_TE[r.code] || '', status: 'Approved', reg_status: r.status,
       owner_role: '', created_at: now, updated_at: now, archived: '' };
     return sopHeader.map(function (h) { return o[h] !== undefined ? o[h] : ''; });
@@ -65,8 +65,8 @@ function seedV12() {
   // ---- Versions: add the 1.2 row once ----
   var haveV = readTable_('Versions').some(function (v) { return String(v.version) === '1.2'; });
   if (!haveV) {
-    appendRow_('Versions', { version: '1.2', date: '2026-12-05',
-      summary: 'v1.2 effective 5 Dec 2026 — full line-by-line review; 26 SOPs in 7 departments; third-party dispatch steps; 9 WhatsApp templates; Store Helper picture cards.',
+    appendRow_('Versions', { version: '1.2', date: '2026-12-15',
+      summary: 'v1.2 effective 15 Dec 2026 — full line-by-line review; 26 SOPs in 7 departments; third-party dispatch steps; 9 WhatsApp templates; Store Helper picture cards.',
       approved_by: 'Founder' }, sys);
   }
 

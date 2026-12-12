@@ -413,7 +413,7 @@ var V12_DESKS = {
     {t:"7:00–7:30",en:"WhatsApp enquiries logged in PB1 Core; reconcile cash, UPI and card; hand cash to the Founder (or his father)"},
     {t:"Closing",en:"CCTV and biometric ON; final security check"},
     {t:"Saturday 1:00–2:00",en:"Payment calls; weekly overdue summary to the Founder",days:["Sat"]},
-    {t:"Saturday 6:00–7:00",en:"Review stock check differences; report to the Founder",days:["Sat"],live_from:"2027-01-09"}
+    {t:"Saturday 6:00–7:00",en:"Review stock check differences; report to the Founder",days:["Sat"],live_from:"2027-01-19"}
   ],
   LATHA:[
     {t:"11:15–11:30",en:"Log overnight WhatsApp enquiries in PB1 Core"},
@@ -438,7 +438,7 @@ var V12_DESKS = {
     {t:"Before closing",en:"Daily Tally backup, saved off the office computer"},
     {t:"Friday 5:00–6:00",en:"Replacement entries in Tally",days:["Fri"]},
     {t:"Saturday",en:"Match petty cash with PB1 Core; the Founder approves the top-up to ₹5,000",days:["Sat"]},
-    {t:"Saturday 6:00–7:00",en:"Negative stock report and Tally figures for the stock check",days:["Sat"],live_from:"2027-01-09"},
+    {t:"Saturday 6:00–7:00",en:"Negative stock report and Tally figures for the stock check",days:["Sat"],live_from:"2027-01-19"},
     {t:"By the 5th",en:"Send the monthly data to the auditor's office"}
   ],
   ARJUN:[
@@ -451,7 +451,7 @@ var V12_DESKS = {
     {t:"7:00–7:20",en:"Stock back on shelves",te:"సామాను షెల్ఫ్‌లో సర్దండి",pk:"STO-003-1"},
     {t:"7:20–7:30",en:"Pack tomorrow's parcels; garbage out",te:"రేపటి ప్యాకింగ్, చెత్త బయట",pk:"STO-003-2"},
     {t:"Closing",en:"Lock the shutter",te:"షటర్ లాక్ చేయండి",pk:"STO-003-5",md:true},
-    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-09"}
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-19"}
   ],
   NAGENDER:[
     {t:"11:15–11:45",en:"Check both bikes: tyres, brakes, lights, horn, fuel",te:"రెండు బండ్లు చెక్ చేయండి",pk:"VEH-001-1"},
@@ -461,12 +461,12 @@ var V12_DESKS = {
     {t:"As it comes",en:"New stock / packing: count and pack with Arjun",te:"అర్జున్‌తో లెక్క, ప్యాకింగ్",pk:"STOCK-005-1"},
     {t:"7:00–7:30",en:"Stock back; pack tomorrow's parcels",te:"సామాను సర్దండి, రేపటి ప్యాకింగ్",pk:"STO-003-1"},
     {t:"As it comes",en:"Arjun away: open and lock the store",te:"అర్జున్ లేకపోతే షాప్ తెరిచి, లాక్ చేయండి",pk:"STO-001-1"},
-    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-09"}
+    {t:"Saturday 6–7",en:"Stock count",te:"శనివారం స్టాక్ లెక్క",pk:"STOCK-006-1",days:["Sat"],live_from:"2027-01-19"}
   ],
   FATHER:[
     {t:"Weekly",en:"Review escalated payment cases (broken promises, supply stops); report to the Founder"},
     {t:"Weekly",en:"Check that Latha and Satish follow up on time"},
-    {t:"Saturday 6:00–7:00",en:"Random stock and shelf spot checks; review differences with Satish",days:["Sat"],live_from:"2027-01-09"},
+    {t:"Saturday 6:00–7:00",en:"Random stock and shelf spot checks; review differences with Satish",days:["Sat"],live_from:"2027-01-19"},
     {t:"Always",en:"Never contact customers directly",rule:true}
   ]
 };
@@ -552,7 +552,7 @@ function demoRoleData(id){
   // Full handbook register. PRICE-001 only for Founder/Satish (pricingOK).
   var sops = SOP_REG.filter(function(s){ return !s.pricing || r.pricingOK; })
     .map(function(s){ return {code:s.code, title_en:s.title_en, title_te:(SOP_TITLE_TE[s.code]||""), version:"1.2",
-      effective_date:"2026-12-05", dept:s.dept, status:s.status}; });
+      effective_date:"2026-12-15", dept:s.dept, status:s.status}; });
   return { role:Object.assign({},r,{responsibilities_en:resp}), checklist:desk, sops:sops,
     helper_mode:r.helper_mode, covering:demoCovering(id), topLine:V12_TOPLINE };
 }
@@ -1001,7 +1001,7 @@ function demoApi(action, p){
   return new Promise(function(res){
     setTimeout(function(){
       if(action==='getRole') res({ok:true,data:demoRoleData((p.role_id||'').toUpperCase())});
-      else if(action==='getSOP'){ var reg=sopReg(p.code)||{}; res({ok:true,data:{code:p.code,title_en:reg.title_en||p.code,title_te:(SOP_TITLE_TE[p.code]||""),version:"1.2",effective_date:"2026-12-05",dept:reg.dept||"",status:reg.status||"",body_en:SOP_BODY[p.code]||"[Content not loaded]",body_te:(SOP_BODY_TE[p.code]||"")}}); }
+      else if(action==='getSOP'){ var reg=sopReg(p.code)||{}; res({ok:true,data:{code:p.code,title_en:reg.title_en||p.code,title_te:(SOP_TITLE_TE[p.code]||""),version:"1.2",effective_date:"2026-12-15",dept:reg.dept||"",status:reg.status||"",body_en:SOP_BODY[p.code]||"[Content not loaded]",body_te:(SOP_BODY_TE[p.code]||"")}}); }
       else if(action==='getTraining') res({ok:true,data:[{month:"2026-12",sop_topics:"[SAMPLE] Opening / Closing / Vehicle",technical_topic:"Wires",questions_en:"",questions_te:""}]});
       else if(action==='acknowledge') res({ok:true,data:{AckID:'DEMO'}});
       else if(action==='submitFeedback'){
@@ -1165,7 +1165,7 @@ function renderLogin(){
             '<p class="help"><a href="#" class="flink" onclick="enterReset();return false;">'+(te?'PIN మర్చిపోయారా? రీసెట్ కోరండి':'Forgot your PIN? Request a reset')+'</a></p>'+
             (DEMO?'<div class="demohint"><b>Demo sign-in:</b> ID <b>PBG-EMP0007</b> (Arjun) or <b>PBG-EMP0001</b> (Founder) · PIN <b>1234</b>.<br>Type a wrong PIN 5 times to see the lockout, then use Forgot-PIN. (Live app uses each person\'s real PB1 Core PIN.)</div>':'')+
           '</form>')+
-      '<p class="vfoot">PowerBridge Global · SOP Gita v1.2 · effective 5 Dec 2026</p>'+
+      '<p class="vfoot">PowerBridge Global · SOP Gita v1.2 · effective 15 Dec 2026</p>'+
     '</section>'+
   '</div>';
   if(!state.resetMode) bindLogin();
@@ -1562,9 +1562,9 @@ function printPics(code){
 /* --- 14-step Dispatch Checklist (STOCK-005) ------------------------------- *
    Per-invoice run. Steps 1–8 (check & pack) and 14 (record) always apply;
    steps 9–13 are the third-party-transport block and are hidden when the
-   dispatch is not on a third-party vehicle. Goes live 19 Dec with Phase 2.
+   dispatch is not on a third-party vehicle. Goes live 29 Dec with Phase 2.
    Text is verbatim from STOCK-005 C / D / F.                                  */
-var DISPATCH_LIVE_FROM='2026-12-19';
+var DISPATCH_LIVE_FROM='2026-12-29';
 var DISPATCH_STEPS=[
  {n:1, grp:'pack', en:'Match the label, not the look. For each bill line, read brand, size or rating, colour and length on the product label; it must match the bill exactly (e.g. "2.5 sq mm, red, 90 m").'},
  {n:2, grp:'pack', en:'Count twice. One person reads the bill, the other counts; then swap.'},
@@ -1593,7 +1593,7 @@ function renderDispatch(){
   var steps=DISPATCH_STEPS.filter(function(s){ return s.grp!=='tp' || d.tp==='yes'; });
   var total=steps.length, done=steps.filter(function(s){ return d.done[s.n]; }).length;
   var lockNote = (new Date(DISPATCH_LIVE_FROM+'T00:00:00')>new Date())
-    ? '<div class="card" style="background:var(--gold-soft);border-color:var(--gold);padding:10px 12px;margin-bottom:12px"><b>'+(te?'ఫేజ్ 2 · 19 డిసెంబర్ 2026 నుండి':'Phase 2 · starts 19 Dec 2026')+'</b><div style="font-size:13px;color:var(--muted);margin-top:2px">'+(te?'ఇది డెమో. లైవ్‌లో ప్రతి డిస్పాచ్‌కు ఇది నింపాలి.':'Demo preview. When live, this is filled for every dispatch (STOCK-005).')+'</div></div>'
+    ? '<div class="card" style="background:var(--gold-soft);border-color:var(--gold);padding:10px 12px;margin-bottom:12px"><b>'+(te?'ఫేజ్ 2 · 29 డిసెంబర్ 2026 నుండి':'Phase 2 · starts 29 Dec 2026')+'</b><div style="font-size:13px;color:var(--muted);margin-top:2px">'+(te?'ఇది డెమో. లైవ్‌లో ప్రతి డిస్పాచ్‌కు ఇది నింపాలి.':'Demo preview. When live, this is filled for every dispatch (STOCK-005).')+'</div></div>'
     : '';
   var tpRow = '<div class="card" style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:8px">'+(te?'PBG సిబ్బంది నడపని వాహనమా? (పోర్టర్/ఉబర్/ఆటో/ట్రాన్స్‌పోర్టర్)':'Vehicle NOT driven by PBG staff? (Porter / Uber / auto / transporter)')+'</div>'+
     '<div class="tpseg">'+

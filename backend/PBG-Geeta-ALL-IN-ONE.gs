@@ -1,11 +1,10 @@
 /**
  * PBG GEETA — ALL-IN-ONE backend (paste into Code.gs)
- * Concatenation of: Config.gs, Lib.gs, Bootstrap.gs, Api.gs, Seed_v12.gs, Seed_v11.gs, Seed_StoreHelper.gs
  * Run order: setupGeeta → seedV12 → Deploy.
  */
 
 
-/* ============================== Config.gs ============================== */
+/* ===== Config.gs ===== */
 /**
  * PBG GEETA — Config.gs
  * -------------------------------------------------------------------------
@@ -113,7 +112,7 @@ var ROLE_SEED = [
 ];
 
 
-/* ============================== Lib.gs ============================== */
+/* ===== Lib.gs ===== */
 /**
  * PBG GEETA — Lib.gs
  * Sheet helpers. Everything reads/writes by HEADER name, logs to AuditLog,
@@ -204,7 +203,7 @@ function updateFirst_(tab, keyCol, keyVal, patch, user) {
 }
 
 
-/* ============================== Bootstrap.gs ============================== */
+/* ===== Bootstrap.gs ===== */
 /**
  * PBG GEETA — Bootstrap.gs
  * Run setupGeeta() ONCE from the Apps Script editor. It:
@@ -286,7 +285,7 @@ function seedVersionRowOnce_() {
 }
 
 
-/* ============================== Api.gs ============================== */
+/* ===== Api.gs ===== */
 /**
  * PBG GEETA — Api.gs
  * The web endpoint. Uses JSONP (?callback=) like the PBG Quote Builder, so the
@@ -779,7 +778,7 @@ function getTraining_(user, month) {
 }
 
 
-/* ============================== Seed_v12.gs ============================== */
+/* ===== Seed_v12.gs ===== */
 /**
  * PBG GEETA — Seed_v12.gs
  * Loads the approved v1.2 handbook content into the PBG_Geeta sheet so the LIVE
@@ -808,7 +807,7 @@ function seedV12() {
   var sopHeader = SCHEMA.SOPs;
   var sopRows = REG.map(function (r) {
     var o = { SopID: 'SOP-' + r.code, code: r.code, title_en: r.title_en, title_te: TITLE_TE[r.code] || '',
-      department: r.dept, version: '1.2', effective_date: '2026-12-05',
+      department: r.dept, version: '1.2', effective_date: '2026-12-15',
       body_en: BODY[r.code] || '', body_te: BODY_TE[r.code] || '', status: 'Approved', reg_status: r.status,
       owner_role: '', created_at: now, updated_at: now, archived: '' };
     return sopHeader.map(function (h) { return o[h] !== undefined ? o[h] : ''; });
@@ -847,8 +846,8 @@ function seedV12() {
   // ---- Versions: add the 1.2 row once ----
   var haveV = readTable_('Versions').some(function (v) { return String(v.version) === '1.2'; });
   if (!haveV) {
-    appendRow_('Versions', { version: '1.2', date: '2026-12-05',
-      summary: 'v1.2 effective 5 Dec 2026 — full line-by-line review; 26 SOPs in 7 departments; third-party dispatch steps; 9 WhatsApp templates; Store Helper picture cards.',
+    appendRow_('Versions', { version: '1.2', date: '2026-12-15',
+      summary: 'v1.2 effective 15 Dec 2026 — full line-by-line review; 26 SOPs in 7 departments; third-party dispatch steps; 9 WhatsApp templates; Store Helper picture cards.',
       approved_by: 'Founder' }, sys);
   }
 
@@ -866,7 +865,7 @@ function rewriteTab_(tab, header, rows) {
 }
 
 
-/* ============================== Seed_v11.gs ============================== */
+/* ===== Seed_v11.gs ===== */
 /**
  * PBG SOP Gita — Seed_v11.gs
  * Run seedV11() ONCE after setupGeeta(). It seeds only what the approved spec
@@ -952,7 +951,7 @@ function seedHelperCardTemplate_() {
 }
 
 
-/* ============================== Seed_StoreHelper.gs ============================== */
+/* ===== Seed_StoreHelper.gs ===== */
 /**
  * PBG SOP Gita — Seed_StoreHelper.gs
  * The approved Store Helper (Arjun) content — ENGLISH, approved by the Founder.
