@@ -51,6 +51,7 @@ function route_(action, p) {
     case 'getSOP':     return getSOP_(requireUser_(p), p.code);
     case 'searchSOPs': return searchSOPs_(requireUser_(p), p.role_id, p.q);
     case 'getTraining':return getTraining_(requireUser_(p), p.month);
+    case 'uploadPhoto':return uploadPhoto_(requireUser_(p), p);
     default:           return { ok: false, error: 'Unknown action: ' + action };
   }
 }
