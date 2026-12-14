@@ -1106,6 +1106,7 @@ function render(){
   if(state.view && state.view.name==='training'){ renderTraining(); return; }
   if(state.view && state.view.name==='resets'){ renderResets(); return; }
   if(state.view && state.view.name==='efficiency'){ renderEfficiency(); return; }
+  if(state.view && state.view.name==='photos'){ renderPhotos(); return; }
   if(state.view && state.view.name==='sop'){ renderSOP(state.view.code); return; }
   var r = state.session;
   if((r.helper_mode==='Y') && !state.allView){ renderHelperHome(); return; }
@@ -1243,7 +1244,7 @@ function renderHome(){
   h.innerHTML +=
     '<div class="card"><h2>'+esc(r.role_name)+'</h2><div class="muted">'+esc(r.person||'')+'</div></div>'+
     (dispatchAllowed()?'<button class="btn" style="width:100%;margin-bottom:12px" onclick="openDispatch()">📦 '+(state.lang==='te'?'డిస్పాచ్ చెక్‌లిస్ట్':'Dispatch checklist')+'</button>':'')+
-    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
+    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+'<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openPhotos()">📷 '+(state.lang==='te'?'బండి / స్టోర్ ఫోటోలు':'Vehicle / store photos')+'</button>'+
     '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="printDesk()">🖨 '+(state.lang==='te'?'నా డెస్క్ షీట్ ప్రింట్':'Print my desk sheet')+'</button>'+
     '<div id="topline"></div>'+
     '<div class="card"><h3>'+t('resp')+'</h3><div id="resp"><div class="muted">'+t('loading')+'</div></div></div>'+
@@ -1462,7 +1463,7 @@ function renderHelperHome(){
     '<div id="hcards"></div>'+
     '<div id="hpic"></div>'+
     '<button class="btn ghost" style="width:100%;margin-bottom:10px" onclick="printDesk()">🖨 '+(state.lang==='te'?'నా డెస్క్ షీట్ ప్రింట్':'Print my desk sheet')+'</button>'+
-    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+
+    '<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openTraining()">🎓 '+(state.lang==='te'?'ఈ నెల శిక్షణ':"This month's training")+'</button>'+'<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="openPhotos()">📷 '+(state.lang==='te'?'బండి / స్టోర్ ఫోటోలు':'Vehicle / store photos')+'</button>'+
     (state.embed?'':'<button class="btn ghost" onclick="logout()">'+t('logout')+'</button>');
   var hp=document.getElementById('hpic'); if(hp) hp.innerHTML=picGuidesHtml(false);
   api('getRole',{role_id:state.session.role_id,token:tok()}).then(function(d){
@@ -1710,6 +1711,60 @@ var TRN_ROTATION=[
  {m:[5,11], label:'May & November',      topics:'Stock Audit, Negative Stock, Damaged Stock, Returns'},
  {m:[6,12], label:'June & December',     topics:'Purchase, Petty Cash, Absence Cover, Attendance & Leave'}
 ];
+/* ---------- Photos: capture, downscale, upload to Drive (Vehicle/Store · Routine/Issue) ---------- */
+function openPhotos(){ state.photo={cat:'vehicle',kind:'routine',note:'',items:[],busy:false,done:[]}; state.view={name:'photos'}; render(); }
+function closePhotos(){ state.view=null; render(); }
+function phSet(k,v){ state.photo[k]=v; renderPhotos(); }
+function phChip(active,label,onclick){ return '<button onclick="'+onclick+'" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid '+(active?'#00132D':'#d5dbe3')+';background:'+(active?'#00132D':'#fff')+';color:'+(active?'#fff':'#00132D')+';font-weight:700;font-size:14px">'+label+'</button>'; }
+function renderPhotos(){
+  var te=state.lang==='te', ph=state.photo;
+  var thumbs=ph.items.map(function(it,i){ return '<div style="position:relative;display:inline-block;margin:4px"><img src="'+it.url+'" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #d5dbe3"><button onclick="phRemove('+i+')" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-weight:700;line-height:1">×</button></div>'; }).join('');
+  var done=ph.done.length?'<div class="card" style="background:#eafbea;border-color:#38a169"><b>'+(te?'అప్‌లోడ్ అయింది ✔':'Uploaded ✔')+'</b><div style="font-size:13px;margin-top:4px;line-height:1.5">'+ph.done.map(function(d){return '• '+esc(d.name);}).join('<br>')+'</div></div>':'';
+  M.innerHTML=
+    '<button class="btn ghost" style="margin-bottom:12px" onclick="closePhotos()">‹ '+t('back')+'</button>'+
+    '<div class="card"><h2>'+(te?'📷 ఫోటోలు':'📷 Photos')+'</h2>'+
+    '<div class="muted" style="margin:-4px 0 12px;font-size:13px">'+(te?'బండి, స్టోర్ ఫోటోలు Driveకి వెళ్తాయి. సాధారణ ఫోటోలు 15 రోజుల్లో తొలగుతాయి; సమస్య ఫోటోలు ఉంచబడతాయి.':'Vehicle & store photos go to Drive. Routine photos clear after 15 days; Issue photos are kept.')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:10px">'+phChip(ph.cat==='vehicle',(te?'🚗 బండి':'🚗 Vehicle'),"phSet('cat','vehicle')")+phChip(ph.cat==='store',(te?'🏪 స్టోర్':'🏪 Store'),"phSet('cat','store')")+'</div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:12px">'+phChip(ph.kind==='routine',(te?'రోజువారీ':'Routine'),"phSet('kind','routine')")+phChip(ph.kind==='issue',(te?'⚠️ సమస్య':'⚠️ Issue'),"phSet('kind','issue')")+'</div>'+
+    '<input placeholder="'+(te?'నోట్ (ఐచ్ఛికం)':'Note (optional)')+'" value="'+esc(ph.note)+'" oninput="state.photo.note=this.value" style="width:100%;padding:11px;border:1px solid #d5dbe3;border-radius:10px;margin-bottom:12px;font-size:15px">'+
+    '<input id="phfile" type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="phPick(this.files)">'+
+    '<button class="btn ghost" style="width:100%" onclick="document.getElementById(\'phfile\').click()">📷 '+(te?'ఫోటో తీయండి / ఎంచుకోండి':'Take or choose photo')+'</button>'+
+    (thumbs?'<div style="margin-top:10px">'+thumbs+'</div>':'')+
+    (ph.items.length?'<button class="btn" style="width:100%;margin-top:12px" '+(ph.busy?'disabled':'')+' onclick="phUpload()">'+(ph.busy?(te?'అప్‌లోడ్ అవుతోంద…':'Uploading…'):((te?'అప్‌లోడ్':'Upload')+' ('+ph.items.length+')'))+'</button>':'')+
+    '</div>'+done;
+}
+function phRemove(i){ state.photo.items.splice(i,1); renderPhotos(); }
+function phPick(files){
+  var ph=state.photo, arr=Array.prototype.slice.call(files||[]);
+  var next=function(){ if(!arr.length){ renderPhotos(); return; } var f=arr.shift();
+    phDownscale(f,1280,0.82,function(d){ if(d) ph.items.push({url:d}); next(); }); };
+  next();
+}
+function phDownscale(file,maxDim,quality,cb){
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){ var w=img.width,h=img.height,sc=Math.min(1,maxDim/Math.max(w,h));
+    var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc)),c=document.createElement('canvas');
+    c.width=cw;c.height=ch; c.getContext('2d').drawImage(img,0,0,cw,ch); URL.revokeObjectURL(url);
+    try{ cb(c.toDataURL('image/jpeg',quality)); }catch(e){ cb(null); } };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); }; img.src=url;
+}
+function phUpload(){
+  var ph=state.photo; if(ph.busy||!ph.items.length) return; ph.busy=true; renderPhotos();
+  var items=ph.items.slice(), done=[], i=0;
+  var up=function(){
+    if(i>=items.length){ ph.busy=false; ph.done=done; ph.items=[]; renderPhotos(); return; }
+    var data=(items[i].url.split(',')[1])||'';
+    phSend({folder:ph.cat,kind:ph.kind,note:ph.note,data:data}).then(function(r){ if(r&&r.ok&&r.data) done.push(r.data); i++; up(); })
+      .catch(function(){ i++; up(); });
+  };
+  up();
+}
+function phSend(payload){
+  if(DEMO) return new Promise(function(res){ setTimeout(function(){ res({ok:true,data:{name:payload.folder+'_'+payload.kind+'_demo.jpg',link:'#'}}); },300); });
+  var body='action=uploadPhoto&token='+encodeURIComponent(tok())+'&folder='+encodeURIComponent(payload.folder)+'&kind='+encodeURIComponent(payload.kind)+'&note='+encodeURIComponent(payload.note||'')+'&data='+encodeURIComponent(payload.data||'');
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body}).then(function(r){return r.json();});
+}
+
 function openTraining(){ state.view={name:'training'}; render(); }
 function renderTraining(){
   var te=state.lang==='te', mon=new Date().getMonth()+1;

@@ -80,7 +80,8 @@ var SCHEMA = {
   AccessDenials:   ['Timestamp','User','RoleID','Entity','Operation','Reason'],
   SignInLog:       ['Timestamp','EmpID','Result','Reason','Device'],
   LoginLocks:      ['EmpID','Fails','LockedUntil','LastFailAt','UpdatedAt'],
-  PinResets:       ['ResetID','EmpID','RequestedAt','Status','HandledBy','HandledAt','Note']
+  PinResets:       ['ResetID','EmpID','RequestedAt','Status','HandledBy','HandledAt','Note'],
+  PhotoLog:        ['PhotoID','emp_id','role_id','category','kind','file_name','file_id','note','created_at']
 };
 
 /**
