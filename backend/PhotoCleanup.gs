@@ -23,6 +23,7 @@ var PBG_PHOTO_FOLDERS = [
 ];
 var PBG_PHOTO_MAX_DAYS   = 15;    // delete photos older than this
 var PERMANENT_DELETE     = false; // false = move to trash (safe); true = delete forever
+var PBG_SKIP_FOLDERS     = ['issues']; // subfolders (any case) the cleanup never touches — issue photos kept forever
 
 function cleanupFieldPhotos() {
   var cutoff = new Date(Date.now() - PBG_PHOTO_MAX_DAYS * 24 * 60 * 60 * 1000);
@@ -35,7 +36,8 @@ function cleanupFieldPhotos() {
   return removed;
 }
 
-// Recurses into any date subfolders staff may create inside Vehicle/Store.
+// Recurses into any date subfolders staff may create inside Vehicle/Store,
+// but NEVER into an "Issues" folder (issue photos are kept permanently).
 function cleanupFolder_(folder, cutoff, onScan) {
   var removed = 0;
   var files = folder.getFiles();
@@ -49,7 +51,11 @@ function cleanupFolder_(folder, cutoff, onScan) {
     }
   }
   var subs = folder.getFolders();
-  while (subs.hasNext()) { removed += cleanupFolder_(subs.next(), cutoff, onScan); }
+  while (subs.hasNext()) {
+    var sub = subs.next();
+    if (PBG_SKIP_FOLDERS.indexOf(sub.getName().toLowerCase()) >= 0) continue; // skip Issues
+    removed += cleanupFolder_(sub, cutoff, onScan);
+  }
   return removed;
 }
 
