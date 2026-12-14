@@ -398,7 +398,8 @@ var V12_DESKS = {
     {t:"As it comes",en:"Approvals: dispatch, credit, discounts beyond Satish's limit, stock adjustments, petty cash top-up, leave"},
     {t:"As it comes",en:"Supplier payments and supplier credit tracking"},
     {t:"Day 30",en:"Personal call on any invoice unpaid at day 30"},
-    {t:"First Monday 7:30 PM",en:"Monthly training"}
+    {t:"First Monday 7:30 PM",en:"Monthly training"},
+    {t:"Before leaving",en:"Arrange the files, books and everything on your table neatly before you leave",te:"మీ టేబుల్ మీద ఫైళ్లు, పుస్తకాలు, అన్నీ సరిగ్గా సర్ది వెళ్లండి"}
   ],
   SATISH:[
     {t:"11:15–11:45",en:"Store ready for business: shutter, lights, systems, staff present"},
@@ -412,6 +413,7 @@ var V12_DESKS = {
     {t:"As it comes",en:"Approve petty cash spends above ₹500"},
     {t:"7:00–7:30",en:"WhatsApp enquiries logged in PB1 Core; reconcile cash, UPI and card; hand cash to the Founder (or his father)"},
     {t:"Closing",en:"CCTV and biometric ON; final security check"},
+    {t:"Before leaving",en:"Arrange the files, books and everything on your table neatly before you leave",te:"మీ టేబుల్ మీద ఫైళ్లు, పుస్తకాలు, అన్నీ సరిగ్గా సర్ది వెళ్లండి"},
     {t:"Saturday 1:00–2:00",en:"Payment calls; weekly overdue summary to the Founder",days:["Sat"]},
     {t:"Saturday 6:00–7:00",en:"Review stock check differences; report to the Founder",days:["Sat"],live_from:"2027-01-19"}
   ],
@@ -426,7 +428,8 @@ var V12_DESKS = {
     {t:"5:00–5:30",en:"Retry customers not reached earlier"},
     {t:"5:30–7:00",en:"Quotations; replacement register; customer claim updates"},
     {t:"7:00–7:20",en:"Match material against bills for next-day dispatch"},
-    {t:"7:20–7:30",en:"Upload photos of today's cash bills to PB1 Core"}
+    {t:"7:20–7:30",en:"Upload photos of today's cash bills to PB1 Core"},
+    {t:"Before leaving",en:"Arrange the files, books and everything on your table neatly before you leave",te:"మీ టేబుల్ మీద ఫైళ్లు, పుస్తకాలు, అన్నీ సరిగ్గా సర్ది వెళ్లండి"}
   ],
   RADHIKA:[
     {t:"11:15–11:45",en:"Check CCTV, computers and the billing system"},
@@ -436,6 +439,7 @@ var V12_DESKS = {
     {t:"2:45–5:00",en:"Enter verified purchase bills and file them; record petty cash in PB1 Core"},
     {t:"5:00–7:00",en:"Billing, accounts and pending work; pay regular transporters after checking vs the dispatch log"},
     {t:"Before closing",en:"Daily Tally backup, saved off the office computer"},
+    {t:"Before leaving",en:"Arrange the files, books and everything on your table neatly before you leave",te:"మీ టేబుల్ మీద ఫైళ్లు, పుస్తకాలు, అన్నీ సరిగ్గా సర్ది వెళ్లండి"},
     {t:"Friday 5:00–6:00",en:"Replacement entries in Tally",days:["Fri"]},
     {t:"Saturday",en:"Match petty cash with PB1 Core; the Founder approves the top-up to ₹5,000",days:["Sat"]},
     {t:"Saturday 6:00–7:00",en:"Negative stock report and Tally figures for the stock check",days:["Sat"],live_from:"2027-01-19"},
@@ -445,6 +449,7 @@ var V12_DESKS = {
     {t:"11:15",en:"Open shutter and door",te:"షటర్, డోర్ తెరవండి",pk:"STO-001-1"},
     {t:"11:15",en:"Mark attendance",te:"హాజరు వేయండి",pk:"STO-001-2"},
     {t:"11:15–11:30",en:"Bike out; ramp and chain",te:"బండి బయటకు, ర్యాంప్, చైన్",pk:"STO-001-4"},
+    {t:"11:15–11:30",en:"Wipe the tables with a wet cloth",te:"టేబుళ్లు తడి గుడ్డతో తుడవండి"},
     {t:"11:15–11:30",en:"Water, dustbin covers, bottles on tables",te:"నీళ్లు, డస్ట్‌బిన్ కవర్, టేబుల్ మీద బాటిల్స్",pk:"STO-001-5"},
     {t:"As it comes",en:"New stock: count it, then put it on its shelf code",te:"లెక్కపెట్టి, దాని షెల్ఫ్‌లో పెట్టండి",pk:"STO-004-1"},
     {t:"As it comes",en:"Packing: match bill, count twice, pack, label, photo to Satish, seal after his OK",te:"బిల్లు సరిచూసి, రెండుసార్లు లెక్క, సతీష్ OK తర్వాత సీల్",pk:"STOCK-005-1",md:true},
@@ -613,12 +618,18 @@ var SOP_REG = [
  {dept:"Systems",               code:"IT-001",   title_en:"Data Backup & Access",                  status:"Updated in v1.2"}
 ];
 function sopReg(code){ for(var i=0;i<SOP_REG.length;i++) if(SOP_REG[i].code===code) return SOP_REG[i]; return null; }
+var SOP_PHASE={"STO-001":1,"STO-003":1,"VEH-001":1,"VEH-002":1,"SAFE-001":1,"IT-001":1,"CASH-001":1,"CS-001":1,"HR-003":1,"MSG-001":1,"PAY-001":1,"CUST-001":1,"ACC-001":2,"HR-001":2,"TRN-001":2,"STO-004":2,"STOCK-008":2,"STOCK-009":2,"PRICE-001":2,"SALES-001":2,"STOCK-005":3,"STOCK-010":3,"STOCK-006":3,"STOCK-007":3,"PUR-001":3,"HR-002":3};
+var PHASE_OPENS={1:"2026-12-15",2:"2026-12-29",3:"2027-01-19"};
+function sopPhase(c){return SOP_PHASE[c]||1;}
+function sopLock(c){var ph=sopPhase(c);if(ph===1)return null;var iso=PHASE_OPENS[ph];return (new Date(iso+"T00:00:00")>new Date())?{phase:ph,iso:iso}:null;}
+function fmtOpen(iso){var en=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];var te=["జన","ఫిబ్ర","మార్చి","ఏప్రి","మే","జూన్","జూలై","ఆగ","సెప్","అక్టో","నవం","డిసెం"];var q=iso.split("-");var dd=parseInt(q[2],10),mo=parseInt(q[1],10)-1;return dd+" "+((state.lang==="te")?te[mo]:en[mo]);}
 
 var SOP_BODY = {
 "STO-001":
 "• Arjun opens the shutter and door; Nagender is the backup. The store opens at 11:15 AM (published hours: 11:15 AM–7:30 PM).\n"+
 "• Everyone marks attendance on the biometric device.\n"+
 "• Take out the two-wheeler kept inside; move the ramp to the other shutter and chain it.\n"+
+"• Tables are cleaned with a wet cloth and ready.\n"+
 "• Arjun checks the water dispenser and arranges water if low; fit dustbin liners; fill and place water bottles on each table.\n"+
 "• Nagender does the daily vehicle check (VEH-001).\n"+
 "• Radhika checks that the CCTV, computers and billing system are working.\n"+
@@ -633,6 +644,7 @@ var SOP_BODY = {
 "• Garbage taken out.\n"+
 "• Satish reconciles cash, UPI and card; the cash is handed to the Founder, or the Founder's father, with acknowledgement.\n"+
 "• Switch off computers, TV, fans and lights. CCTV and biometric stay ON (Satish verifies).\n"+
+"• Workstations: the Founder, Satish, Latha and Radhika each arrange the files, books and everything on their table neatly before leaving.\n"+
 "• Satish does the final security check. If Satish is away, Radhika does the cash reconciliation and the security check (HR-001).\n"+
 "• Arjun locks the shutter; Nagender is the backup.\n"+
 "• If the Founder is not at the store, Satish (or whoever closed) sends the Founder a short WhatsApp closing confirmation.",
@@ -963,8 +975,8 @@ var SOP_TITLE_TE = {
 "IT-001":"డేటా బ్యాకప్, యాక్సెస్"
 };
 var SOP_BODY_TE = {
-"STO-001":"• అర్జున్ షటర్, డోర్ తెరుస్తారు; నాగేందర్ బ్యాకప్. దుకాణం ఉదయం 11:15కి తెరుస్తారు (ప్రకటించిన వేళలు: ఉదయం 11:15 – సాయంత్రం 7:30).\n• అందరూ బయోమెట్రిక్ పరికరంలో హాజరు వేయాలి.\n• లోపల ఉంచిన బండిని బయటకు తీయండి; ర్యాంప్‌ను రెండో షటర్ దగ్గరకు పెట్టి చైన్ వేయండి.\n• అర్జున్ నీళ్ల డిస్పెన్సర్ చూసి, తక్కువ ఉంటే నీళ్లు తెప్పించాలి; డస్ట్‌బిన్‌లకు లైనర్లు వేయాలి; ప్రతి టేబుల్ మీద నీళ్ల బాటిల్ నింపి పెట్టాలి.\n• నాగేందర్ రోజువారీ బండి చెక్ చేయాలి (VEH-001).\n• CCTV, కంప్యూటర్లు, బిల్లింగ్ సిస్టమ్ పనిచేస్తున్నాయని రాధిక చూడాలి.\n• దుకాణం వ్యాపారానికి సిద్ధంగా ఉందని సతీష్ నిర్ధారిస్తారు.\n• ఫౌండర్‌కు రోజూ వాట్సాప్ పంపనవసరం లేదు; ఫౌండర్ 11:30కి CCTV చూస్తారు.",
-"STO-003":"• ముందు కస్టమర్ సేవ; కస్టమర్లను తొందరపెట్టి పంపకండి.\n• సాయంత్రం 7:00: సామాను దాని లేబుల్ చోటుకు (STOCK-010) వెళ్తుంది, 7:15–7:20 లోపు పూర్తి.\n• రేపటి బిల్లులు లత చూసి సామాను సరిచూస్తారు; అర్జున్ లేదా నాగేందర్ STOCK-005 ప్యాకింగ్ దశల ప్రకారం బిల్లుతో ప్యాక్ చేసి సిద్ధం చేస్తారు.\n• ఆ రోజు క్యాష్ బిల్లుల ఫోటోలను లత PB1 Coreకు అప్‌లోడ్ చేస్తారు.\n• చెత్త బయట వేయండి.\n• క్యాష్, UPI, కార్డు సతీష్ సరిచూస్తారు; క్యాష్‌ను ఫౌండర్‌కు, లేదా ఫౌండర్ తండ్రికి, రసీదుతో అప్పగిస్తారు.\n• కంప్యూటర్లు, TV, ఫ్యాన్లు, లైట్లు ఆపండి. CCTV, బయోమెట్రిక్ ఆన్‌లోనే ఉంచండి (సతీష్ సరిచూస్తారు).\n• సతీష్ చివరి సెక్యూరిటీ చెక్ చేస్తారు. సతీష్ లేకపోతే రాధిక క్యాష్ సరిచూసి సెక్యూరిటీ చెక్ చేస్తారు (HR-001).\n• అర్జున్ షటర్ లాక్ చేస్తారు; నాగేందర్ బ్యాకప్.\n• ఫౌండర్ దుకాణంలో లేకపోతే, సతీష్ (లేదా మూసిన వారు) ఫౌండర్‌కు క్లుప్తంగా క్లోజింగ్ వాట్సాప్ పంపుతారు.",
+"STO-001":"• అర్జున్ షటర్, డోర్ తెరుస్తారు; నాగేందర్ బ్యాకప్. దుకాణం ఉదయం 11:15కి తెరుస్తారు (ప్రకటించిన వేళలు: ఉదయం 11:15 – సాయంత్రం 7:30).\n• అందరూ బయోమెట్రిక్ పరికరంలో హాజరు వేయాలి.\n• లోపల ఉంచిన బండిని బయటకు తీయండి; ర్యాంప్‌ను రెండో షటర్ దగ్గరకు పెట్టి చైన్ వేయండి.\n• టేబుళ్లు తడి గుడ్డతో శుభ్రం చేసి సిద్ధంగా ఉంచాలి.\n• అర్జున్ నీళ్ల డిస్పెన్సర్ చూసి, తక్కువ ఉంటే నీళ్లు తెప్పించాలి; డస్ట్‌బిన్‌లకు లైనర్లు వేయాలి; ప్రతి టేబుల్ మీద నీళ్ల బాటిల్ నింపి పెట్టాలి.\n• నాగేందర్ రోజువారీ బండి చెక్ చేయాలి (VEH-001).\n• CCTV, కంప్యూటర్లు, బిల్లింగ్ సిస్టమ్ పనిచేస్తున్నాయని రాధిక చూడాలి.\n• దుకాణం వ్యాపారానికి సిద్ధంగా ఉందని సతీష్ నిర్ధారిస్తారు.\n• ఫౌండర్‌కు రోజూ వాట్సాప్ పంపనవసరం లేదు; ఫౌండర్ 11:30కి CCTV చూస్తారు.",
+"STO-003":"• ముందు కస్టమర్ సేవ; కస్టమర్లను తొందరపెట్టి పంపకండి.\n• సాయంత్రం 7:00: సామాను దాని లేబుల్ చోటుకు (STOCK-010) వెళ్తుంది, 7:15–7:20 లోపు పూర్తి.\n• రేపటి బిల్లులు లత చూసి సామాను సరిచూస్తారు; అర్జున్ లేదా నాగేందర్ STOCK-005 ప్యాకింగ్ దశల ప్రకారం బిల్లుతో ప్యాక్ చేసి సిద్ధం చేస్తారు.\n• ఆ రోజు క్యాష్ బిల్లుల ఫోటోలను లత PB1 Coreకు అప్‌లోడ్ చేస్తారు.\n• చెత్త బయట వేయండి.\n• క్యాష్, UPI, కార్డు సతీష్ సరిచూస్తారు; క్యాష్‌ను ఫౌండర్‌కు, లేదా ఫౌండర్ తండ్రికి, రసీదుతో అప్పగిస్తారు.\n• కంప్యూటర్లు, TV, ఫ్యాన్లు, లైట్లు ఆపండి. CCTV, బయోమెట్రిక్ ఆన్‌లోనే ఉంచండి (సతీష్ సరిచూస్తారు).\n• వర్క్‌స్టేషన్లు: ఫౌండర్, సతీష్, లత, రాధిక తమ టేబుల్ మీద ఫైళ్లు, పుస్తకాలు, అన్నీ సరిగ్గా సర్ది వెళ్లాలి.\n• సతీష్ చివరి సెక్యూరిటీ చెక్ చేస్తారు. సతీష్ లేకపోతే రాధిక క్యాష్ సరిచూసి సెక్యూరిటీ చెక్ చేస్తారు (HR-001).\n• అర్జున్ షటర్ లాక్ చేస్తారు; నాగేందర్ బ్యాకప్.\n• ఫౌండర్ దుకాణంలో లేకపోతే, సతీష్ (లేదా మూసిన వారు) ఫౌండర్‌కు క్లుప్తంగా క్లోజింగ్ వాట్సాప్ పంపుతారు.",
 "VEH-001":"• నాగేందర్ రోజూ ఆఫీస్ ఫోన్‌లో రెండు బండ్లను చెక్ చేస్తారు: టైర్లు, బ్రేకులు, లైట్లు, హారన్, పెట్రోల్, మొత్తం కండిషన్. నాగేందర్ లేకపోతే అర్జున్ చేస్తారు.\n• ప్రతి బండికి ఒక పూర్తి ఫోటో, ఒక మీటర్ ఫోటో; ఏదైనా సమస్యకు దగ్గరి ఫోటో.\n• సమస్యలు వెంటనే సతీష్‌కు చెప్పాలి; బాగు చేసే వరకు అసురక్షిత బండి వాడకూడదు.\n• PB1 Coreలో వెహికల్ చెక్ మాడ్యూల్ లైవ్ అయ్యాక: సాధారణ ఫోటోలు 30 రోజులు ఉంచి, తర్వాత Drive ట్రాష్‌కు; సమస్య ఫోటోలు సమస్య పరిష్కారమైన 30 రోజుల వరకు; చెక్ రికార్డులు శాశ్వతంగా ఉంచుతారు.",
 "VEH-002":"• కంపెనీ బండ్లు ముందుగా డెలివరీలు, సప్లయర్ పికప్‌లు, ఇతర పనులకే.\n• సొంత అవసరాలకు ఫౌండర్ అనుమతితోనే.\n• అనుమతించిన సొంత వినియోగంతో సహా పెట్రోల్ ప్రస్తుతం PBG భరిస్తుంది.\n• రోజువారీ చెక్‌లు, మీటర్ ఫోటోలు VEH-001 ప్రకారం.\n• ప్రణాళిక: ఆఫీస్ వాహనాలకు తర్వాత సొంత-వినియోగం-లేని విధానానికి మారతాం.",
 "SAFE-001":"• మెయిన్ పవర్ స్విచ్: రెండు షటర్ల మధ్య, మెయిన్ డోర్ బయట. ఏదైనా కరెంట్ మంట, పొగ లేదా షాక్‌లో ముందు దానిని ఆపండి.\n• కరెంట్ మంటపై ఎప్పుడూ నీళ్లు పోయకండి.\n• ఎవరికైనా షాక్ కొడితే ముందు కరెంట్ ఆపండి; కరెంట్ ఆపే వరకు వారిని ముట్టుకోకండి.\n• అత్యవసర నంబర్లు: 112 (అన్ని అత్యవసరాలు), 101 (ఫైర్), 108 (అంబులెన్స్). తర్వాత ఫౌండర్, సతీష్‌కు కాల్ చేయండి. ఈ నంబర్లను కౌంటర్ దగ్గర ప్రదర్శించండి.\n• ఫైర్ ఎక్స్‌టింగ్విషర్: మెయిన్ డోర్ దగ్గర కనీసం ఒక ABC లేదా CO2 ఎక్స్‌టింగ్విషర్. ఫౌండర్ దానిని 15 డిసెంబర్ 2026లోపు కొని, తదుపరి శిక్షణలో అందరికీ వాడకం చూపిస్తారు.\n• ఫస్ట్ ఎయిడ్ బాక్స్ దుకాణంలో ఉంచుతారు. ఫౌండర్ దానిని 15 డిసెంబర్ 2026లోపు కొంటారు.",
@@ -1222,7 +1234,7 @@ function renderHome(){
   var r = state.allView || state.session;
   M.innerHTML = '<div id="home"></div>';
   var h=document.getElementById('home');
-  if(DEMO) h.innerHTML='<div class="demo-banner">Demo preview — v1.2 content. Picture cards are the handbook\'s own drawings; some Telugu is pending check.</div>';
+  if(DEMO) h.innerHTML='<div class="demo-banner">Demo preview — v1.2 content. SOPs are gated by rollout phase (Phase 2 & 3 locked until their dates).</div>';
   if(state.session.accessAll){
     h.innerHTML += '<button class="btn ghost" style="margin-bottom:12px" onclick="pickRole()">'+t('allroles')+'</button>';
   }
@@ -1324,6 +1336,10 @@ function renderSOPList(sops){
       var badge = s.status && s.status.indexOf('Updated')>=0
         ? '<span class="sop-badge upd">v1.2</span>'
         : (s.status==='Live' ? '' : (s.status ? '<span class="sop-badge wip">•</span>' : ''));
+      var lk=sopLock(s.code);
+      if(lk){ var ob=(state.lang==="te")?(esc(fmtOpen(lk.iso))+" నుండి"):("Opens "+esc(fmtOpen(lk.iso)));
+        var phL=(state.lang==="te")?("ఫేజ్ "+lk.phase):("Phase "+lk.phase);
+        return '<div class="item" style="opacity:.72" onclick="openSOP(\''+esc(s.code)+'\')"><div class="main"><div class="t">'+title+'</div><div class="s">'+esc(s.code)+' · '+phL+'</div></div><div style="font-size:11.5px;font-weight:700;background:var(--gold-soft,#fff6da);color:#7a5c00;padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:center">🔒 '+ob+'</div></div>'; }
       return '<div class="item" onclick="openSOP(\''+esc(s.code)+'\')"><div class="main"><div class="t">'+title+' '+badge+'</div>'+
         '<div class="s">'+esc(s.code)+'</div></div><div class="chev">›</div></div>';
     }).join('');
@@ -1339,6 +1355,13 @@ function renderSOP(code){
     if(!d.ok){ M.innerHTML='<div class="card"><div class="pending">'+esc(d.error)+'</div><button class="btn ghost" onclick="closeSOP()">'+t('back')+'</button></div>'; return; }
     var s=d.data;
     var te = state.lang==='te';
+    var _lk=sopLock(code);
+    if(_lk){ var teL=(state.lang==="te"); var od=fmtOpen(_lk.iso);
+      M.innerHTML='<button class="btn ghost" style="margin-bottom:12px" onclick="closeSOP()">‹ '+t('back')+'</button>'+
+        '<div class="card"><h2 class="'+(teL?"te":"")+'">'+esc(teL?(s.title_te||s.title_en):s.title_en)+'</h2>'+
+        '<div class="sop-meta"><span class="pill">'+esc(code)+'</span><span class="pill gold">'+(teL?("ఫేజ్ "+_lk.phase):("Phase "+_lk.phase))+'</span></div>'+
+        '<div style="background:var(--gold-soft,#fff6da);border:1px solid var(--gold,#FEC229);border-radius:12px;padding:14px;font-size:15px;color:#5c4600;margin-top:4px;line-height:1.5">🔒 '+(teL?("ఈ SOP "+esc(od)+" నుండి తెరుచుకుంటుంది. ఇది దశలవారీ అమలులో భాగం."):("This SOP opens on "+esc(od)+". It is part of the phased rollout, so it is locked until then."))+'</div></div>';
+      return; }
     var title = te ? (s.title_te||s.title_en) : s.title_en;
     var isFounder = !!(state.session && state.session.accessAll);
     var bodyEn = s.body_en||'';
