@@ -1716,10 +1716,21 @@ function openPhotos(){ state.photo={cat:'vehicle',kind:'routine',note:'',items:[
 function closePhotos(){ state.view=null; render(); }
 function phSet(k,v){ state.photo[k]=v; renderPhotos(); }
 function phChip(active,label,onclick){ return '<button onclick="'+onclick+'" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid '+(active?'#00132D':'#d5dbe3')+';background:'+(active?'#00132D':'#fff')+';color:'+(active?'#fff':'#00132D')+';font-weight:700;font-size:14px">'+label+'</button>'; }
+function phFolderLabel(cat,kind,te){
+  var c=(String(cat)==='store')?(te?'స్టోర్':'Store'):(te?'బండి':'Vehicle');
+  if(String(kind)==='issue') return te?(c+' → Issues ఫోల్డర్'):(c+' → Issues folder');
+  return te?(c+' ఫోల్డర్'):(c+' folder');
+}
 function renderPhotos(){
   var te=state.lang==='te', ph=state.photo;
   var thumbs=ph.items.map(function(it,i){ return '<div style="position:relative;display:inline-block;margin:4px"><img src="'+it.url+'" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #d5dbe3"><button onclick="phRemove('+i+')" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-weight:700;line-height:1">×</button></div>'; }).join('');
-  var done=ph.done.length?'<div class="card" style="background:#eafbea;border-color:#38a169"><b>'+(te?'అప్‌లోడ్ అయింది ✔':'Uploaded ✔')+'</b><div style="font-size:13px;margin-top:4px;line-height:1.5">'+ph.done.map(function(d){return '• '+esc(d.name);}).join('<br>')+'</div></div>':'';
+  var done='';
+  if(ph.done.length){ var d0=ph.done[0]||{}; var fl=phFolderLabel(d0.category||ph.cat,d0.kind||ph.kind,te);
+    done='<div class="card" style="background:#eafbea;border-color:#38a169"><b>✔ '+(te?('Drive '+fl+'కి సేవ్ అయ్యింది'):('Saved to '+fl))+'</b>'+
+      '<div style="font-size:13px;margin-top:6px;line-height:1.8">'+ph.done.map(function(d){
+        var lk=(d.link&&d.link!=='#')?(' · <a href="'+esc(d.link)+'" target="_blank" rel="noopener" style="color:#1a56c4;font-weight:700;text-decoration:none">'+(te?'Driveలో చూడండి':'Open in Drive')+' ↗</a>'):'';
+        return '• '+esc(d.name)+lk; }).join('<br>')+'</div></div>';
+  }
   M.innerHTML=
     '<button class="btn ghost" style="margin-bottom:12px" onclick="closePhotos()">‹ '+t('back')+'</button>'+
     '<div class="card"><h2>'+(te?'📷 ఫోటోలు':'📷 Photos')+'</h2>'+
@@ -1760,7 +1771,7 @@ function phUpload(){
   up();
 }
 function phSend(payload){
-  if(DEMO) return new Promise(function(res){ setTimeout(function(){ res({ok:true,data:{name:payload.folder+'_'+payload.kind+'_demo.jpg',link:'#'}}); },300); });
+  if(DEMO) return new Promise(function(res){ setTimeout(function(){ res({ok:true,data:{name:payload.folder+'_'+payload.kind+'_demo.jpg',link:'#',category:payload.folder,kind:payload.kind}}); },300); });
   var body='action=uploadPhoto&token='+encodeURIComponent(tok())+'&folder='+encodeURIComponent(payload.folder)+'&kind='+encodeURIComponent(payload.kind)+'&note='+encodeURIComponent(payload.note||'')+'&data='+encodeURIComponent(payload.data||'');
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body}).then(function(r){return r.json();});
 }
